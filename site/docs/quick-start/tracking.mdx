@@ -97,19 +97,19 @@ polyaxon ops dashboard -p quick-start -uid $RUN_UUID --yes
 
 The **Info** view shows the run's identity, status, and execution metadata. Your run UUID and timestamps will differ from this example.
 
-![Baseline run information and status](/images/docs/quick-start/tracking/baseline-info.png)
+![Baseline run information and status](/images/docs/quick-start/tracking/baseline-info.webp)
 
 The **Lineage** section lists the inputs recorded before the simulation and the outputs logged when it finished.
 
-![Inputs and outputs recorded for the baseline run](/images/docs/quick-start/tracking/baseline-lineage.png)
+![Inputs and outputs recorded for the baseline run](/images/docs/quick-start/tracking/baseline-lineage.webp)
 
 Open **Dashboards** to inspect the metric history across all 20 epochs.
 
-![Metrics logged by the baseline run](/images/docs/quick-start/tracking/baseline-metrics.png)
+![Metrics logged by the baseline run](/images/docs/quick-start/tracking/baseline-metrics.webp)
 
 The same dashboard also renders the image events produced by the simulator, including gradient flow, weight distributions, feature activations, and the loss landscape.
 
-![Image events logged by the baseline run](/images/docs/quick-start/tracking/baseline-images.png)
+![Image events logged by the baseline run](/images/docs/quick-start/tracking/baseline-images.webp)
 
 ## Compare two local runs
 
@@ -133,19 +133,19 @@ Return to the project's runs table, select `baseline` and `faster-learning-rate`
 
 The runs table keeps their metadata and results side by side.
 
-![Runs table containing the two local experiments](/images/docs/quick-start/tracking/compare-two-runs-table.png)
+![Runs table containing the two local experiments](/images/docs/quick-start/tracking/compare-two-runs-table.webp)
 
 Enable heat fields to make differences in their final outputs easier to scan.
 
-![Heat fields comparing the outputs of two local runs](/images/docs/quick-start/tracking/compare-two-runs-heat-fields.png)
+![Heat fields comparing the outputs of two local runs](/images/docs/quick-start/tracking/compare-two-runs-heat-fields.webp)
 
 The comparison dashboard overlays their metric histories.
 
-![Metric charts comparing two local runs](/images/docs/quick-start/tracking/compare-two-runs-metrics.png)
+![Metric charts comparing two local runs](/images/docs/quick-start/tracking/compare-two-runs-metrics.webp)
 
 Image comparison places the corresponding visual events from both runs next to each other.
 
-![Image events comparing two local runs](/images/docs/quick-start/tracking/compare-two-runs-images.png)
+![Image events comparing two local runs](/images/docs/quick-start/tracking/compare-two-runs-images.webp)
 
 ## Run the simulator on your cluster
 
@@ -166,15 +166,15 @@ polyaxon run \
 
 The CLI creates the managed run and prints its dashboard URL. The `-l` flag then streams its logs.
 
-![Creating the managed simulator run from the CLI](/images/docs/quick-start/tracking/schedule-managed-run.png)
+![Creating the managed simulator run from the CLI](/images/docs/quick-start/tracking/schedule-managed-run.webp)
 
 The Agent schedules the simulator's container as a Kubernetes job. You can inspect the same logs in the run view. See the [run command reference](/docs/references/cli/run/) for more details.
 
-![Logs from the managed simulator run](/images/docs/quick-start/tracking/managed-run-logs.png)
+![Logs from the managed simulator run](/images/docs/quick-start/tracking/managed-run-logs.webp)
 
 The managed run records the same event types as the local runs.
 
-![Metric dashboard for the managed simulator run](/images/docs/quick-start/tracking/managed-run-metrics.png)
+![Metric dashboard for the managed simulator run](/images/docs/quick-start/tracking/managed-run-metrics.webp)
 
 ## Compare all three runs
 
@@ -184,15 +184,15 @@ The managed run uses the same simulator with a third set of inputs: seed `17`, b
 
 Heat fields summarize the three sets of final outputs.
 
-![Heat fields comparing all three runs](/images/docs/quick-start/tracking/compare-three-runs-heat-fields.png)
+![Heat fields comparing all three runs](/images/docs/quick-start/tracking/compare-three-runs-heat-fields.webp)
 
 Metric charts show how the three training simulations evolved.
 
-![Metric charts comparing all three runs](/images/docs/quick-start/tracking/compare-three-runs-metrics.png)
+![Metric charts comparing all three runs](/images/docs/quick-start/tracking/compare-three-runs-metrics.webp)
 
 Image comparison applies the same side-by-side view to image events.
 
-![Image events comparing all three runs](/images/docs/quick-start/tracking/compare-three-runs-images.png)
+![Image events comparing all three runs](/images/docs/quick-start/tracking/compare-three-runs-images.webp)
 
 ## What you verified
 

@@ -42,17 +42,17 @@ polyaxon components register --version OWNER_NAME/COMPONENT_NAME[:tag] --descrip
 
 In the project, open the **Add** menu and choose **New component version**. The example below shows the creation form in `acme/tensorboard`.
 
-![Create a component version in acme/tensorboard](/images/dashboard/hub/version-create.png)
+![Create a component version in acme/tensorboard](/images/dashboard/hub/version-create.webp)
 
 ## Component version creation from a run
 
 Polyaxon snapshots the component used to create a run. On the run's **Info** page, select the state identifier under **Component** to register that state as a version. The example below shows an unregistered component state in `acme/tensorboard`:
 
-![version-promote](/images/dashboard/hub/version-promote.png)
+![version-promote](/images/dashboard/hub/version-promote.webp)
 
 For an already registered state, the dialog lists the component versions and links to related runs:
 
-![version-promoted](/images/dashboard/hub/version-promoted.png)
+![version-promoted](/images/dashboard/hub/version-promoted.webp)
 
 ## Component version overview and definition
 
@@ -64,11 +64,11 @@ polyaxon components get -ver VERSION_NAME -p OWNER/PROJECT_NAME
 
 ### UI
 
-![version-overview](/images/dashboard/hub/version-overview.png)
+![version-overview](/images/dashboard/hub/version-overview.webp)
 
 
 
-![version-definition](/images/dashboard/hub/version-definition.png)
+![version-definition](/images/dashboard/hub/version-definition.webp)
 
 ## Component version stage changes
 
@@ -82,7 +82,7 @@ polyaxon components stage -ver VERSION_NAME -to production ...
 
 ## UI
 
-![version-stage](/images/dashboard/hub/version-stage.png)
+![version-stage](/images/dashboard/hub/version-stage.webp)
 
 ## Component version admin
 
@@ -110,4 +110,4 @@ polyaxon components delete -ver ...
 
 You can manage a component version using the UI
 
-![version-admin](/images/dashboard/hub/version-admin.png)
+![version-admin](/images/dashboard/hub/version-admin.webp)

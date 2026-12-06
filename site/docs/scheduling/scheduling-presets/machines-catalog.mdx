@@ -7,7 +7,7 @@ description: "By combining Queues and Presets, users can expose their cluster(s)
 
 By combining Queues and Presets, users can expose their cluster(s) as an organized and easy-to-use catalog of machines or environments.
 
-> **Note**: In this guide we will use the terms environments, machines, and instances interchangeably to refer to the same concept.    
+> **Note**: In this guide we will use the terms environments, machines, and instances interchangeably to refer to the same concept.
 
 ## Using queues in presets
 
@@ -52,7 +52,7 @@ runPatch:
 
 </LangTabs>
 
-![instance-creation](/images/dashboard/instances/instance-creation.png)
+![instance-creation](/images/dashboard/instances/instance-creation.webp)
 
 By [saving this preset](/docs/administration/organizations/presets/) as `4-gpus-2-concurrency-machine`.
 Users can now queue runs to use the large instance environment and only allow 2 concurrent operations at any given time:
@@ -73,7 +73,7 @@ By using your presets you can create a catalog of machines or environments with 
 
 ## Best practices for creating a catalog of environments
 
-![catalog-management](/images/dashboard/instances/catalog-management.png)
+![catalog-management](/images/dashboard/instances/catalog-management.webp)
 
 Open **Presets** in the organization sidebar to create or manage a preset:
 
@@ -85,33 +85,33 @@ Open **Presets** in the organization sidebar to create or manage a preset:
 
 ## Guidance on preset definition
 
-The preset definition can include several information, and you can use the same definition several times in different presets instances. 
+The preset definition can include several information, and you can use the same definition several times in different presets instances.
 
-For example: 
+For example:
  * You can define a preset that schedules a type of GPU machine or environment.
  * You can also add the same preset, but with priority or concurrency.
  * You can also define the same preset with a termination policy, e.g. a default timeout of 4h, anyone using this preset cannot run a job for more than 4 hours.
- * You can define the preset with various base images, e.g. `tensorflow:2.3.2`. 
+ * You can define the preset with various base images, e.g. `tensorflow:2.3.2`.
 
 ## End-user interaction with presets
 
 Data scientists and ML engineer who do not have `owner` or `manager` cannot create or edit presets, they only have access to a catalog of machines to use:
 
-![catalog-view](/images/dashboard/instances/catalog-view.png)
+![catalog-view](/images/dashboard/instances/catalog-view.webp)
 
 Based on tags and description they can see the definition how to use the preset:
 
-![instance-usage](/images/dashboard/instances/instance-usage.png)
+![instance-usage](/images/dashboard/instances/instance-usage.webp)
 
 
 ## Setting the default machine/instance/environment preset
 
-In some use case project admin might need to configure a default machine/instance/environment to use for a specific project, 
+In some use case project admin might need to configure a default machine/instance/environment to use for a specific project,
 or to predefine a scheduling preset to be used by default when running operations in the context of a specific project.
 
 Open **Project Settings > Defaults** and add the machine or environment preset to **Selected Presets**. Multiple default presets apply in their listed order:
 
-![default-instance](/images/dashboard/instances/default-instance.png)
+![default-instance](/images/dashboard/instances/default-instance.webp)
 
 ## Restricting accessible presets in a specific project
 
@@ -119,4 +119,4 @@ Sometimes it's useful to restrict the instances that users can reference in thei
 
 Polyaxon provides a configuration under the project's settings to configure the accessible presets:
 
-![accessible-instances](/images/dashboard/instances/accessible-instances.png)
+![accessible-instances](/images/dashboard/instances/accessible-instances.webp)
