@@ -14,11 +14,35 @@ The information provided in the params is injected after the [globals context in
 The values of the inputs and the outputs are made available in the top level of the context, this means that when users are developing their Polyaxonfiles,
 they can use the variables defined in their inputs and outputs without any prefix:
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+inputs:
+- name: input1
+  type: str
+- name: input2
+  type: str
+
+container:
+  image: "image:test"
+  command: ["command"]
+  args: [
+    "--param1={{input1}}",
+    "--param2={{input2}}",
+  ]
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 version: 1.1
 kind: component
 inputs:
-- name: intput1
+- name: input1
   type: str
 - name: input2
   type: str
@@ -34,15 +58,40 @@ run:
     ]
 ```
 
+</Tab>
+
+</LangTabs>
+
 ## Getting all params
 
 The params prefix allows to convert all params to a list of arguments:
+
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+inputs:
+- name: input1
+  type: str
+- name: input2
+  type: str
+
+container:
+  image: "image:test"
+  command: ["command"]
+  args: "{{ params.as_args }}"
+```
+
+</Tab>
+
+<Tab>
 
 ```yaml
 version: 1.1
 kind: component
 inputs:
-- name: intput1
+- name: input1
   type: str
 - name: input2
   type: str
@@ -55,10 +104,34 @@ run:
     args: "{{ params.as_args }}"
 ```
 
+</Tab>
+
+</LangTabs>
+
 ## Params prefix
 
 Sometimes users will need to access the meta-information about their inputs and outputs and not just the values,
 for instance let take the following example, a component that returns a docker image:
+
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+outputs:
+- name: destination
+  type: image
+
+connections: ["{{ params.destination.connection }}"]
+container:
+  image: "image:test"
+  command: ["command"]
+  args: ["{{ connections[params.destination.connection].url + '/' + destination }}"]
+```
+
+</Tab>
+
+<Tab>
 
 ```yaml
 version: 1.1
@@ -74,14 +147,18 @@ run:
   container:
     image: "image:test"
     command: ["command"]
-    args: [{{connections[params.destination.connection].url + '/' + destination}}]
+    args: ["{{ connections[params.destination.connection].url + '/' + destination }}"]
 ```
+
+</Tab>
+
+</LangTabs>
 
 And this is an example of an operation to use with this component:
 
 ```yaml
 version: 1.1
-kind: component
+kind: operation
 name: build
 params:
   destination:
@@ -174,6 +251,65 @@ component:
 
 Another use case is running a map reduce style DAG, in which case you may need to filter for operation coming from an upstream matrix:
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+inputs:
+- {name: limit, type: int, value: 5, description: "top experiments."}
+- {name: min_accuracy, type: float, value: 0.9, description: "min accuracy."}
+dag:
+  operations:
+  - name: tune
+    dagRef: ...
+    matrix:
+      kind: random
+      concurrency: 5
+      numRuns: 20
+      params:
+        learning_rate:
+          kind: linspace
+          value: 0.001:0.1:5
+        dropout:
+          kind: choice
+          value: [0.25, 0.3]
+        conv_activation:
+          kind: pchoice
+          value: [[relu, 0.1], [sigmoid, 0.8]]
+        epochs:
+          kind: choice
+          value: [5, 10]
+  - name: best_models
+    dagRef: ...
+    joins:
+    - query: "metrics.accuracy:>{{ min_accuracy }}, project.name:{{ tune_uuid }}, kind: job"
+      sort: "-metrics.accuracy"
+      limit: "{{ limit }}"
+      params:
+        uuids: {value: "globals.uuid", contextOnly: true}
+        learning_rates: {value: "inputs.learning_rate", contextOnly: true}
+        accuracies: {value: "outputs.accuracy", contextOnly: true}
+        losses: {value: "outputs.loss", contextOnly: true}
+    params:
+      limit:
+        ref: dag
+        value: inputs.limit
+        contextOnly: true
+      min_accuracy:
+        ref: dag
+        value: inputs.min_accuracy
+        contextOnly: true
+      tune_uuid:
+        ref: ops.tune
+        value: globals.uuid
+        contextOnly: true
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 version: 1.1
 kind: component
@@ -218,15 +354,19 @@ run:
         ref: dag
         value: inputs.limit
         contextOnly: true
-      max_loss:
+      min_accuracy:
         ref: dag
-        value: inputs.max_loss
+        value: inputs.min_accuracy
         contextOnly: true
       tune_uuid:
         ref: ops.tune
         value: globals.uuid
         contextOnly: true
 ```
+
+</Tab>
+
+</LangTabs>
 
 This is a more complex example, but we will try to explain how information is passed from the DAG and from the operation to the last operation with joins.
 
@@ -266,7 +406,7 @@ matrix:
   params:
     some_choice_param:
       kind: choice
-      value: {{ param_choice }}
+      value: "{{ param_choice }}"
 params:
   param_choice:
     value: [foo, bar]

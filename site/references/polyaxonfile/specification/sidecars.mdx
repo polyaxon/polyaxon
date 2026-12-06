@@ -25,6 +25,30 @@ plugins:
 
 ## Yaml usage
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+sidecars:
+  - name: sidecar1
+    image: busybox:1.28
+    command: ['sh', '-c', 'echo sidecar1']
+    resources:
+      requests:
+        memory: "128Mi"
+        cpu: "500m"
+  - name: sidecar2
+    image: busybox:1.28
+    command: ['sh', '-c', 'echo sidecar2']
+container:
+  ...
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 version: 1.1
 kind: component
@@ -44,6 +68,10 @@ run:
   container:
     ...
 ```
+
+</Tab>
+
+</LangTabs>
 
 ## Python usage
 

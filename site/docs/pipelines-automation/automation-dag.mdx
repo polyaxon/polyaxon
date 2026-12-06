@@ -19,6 +19,76 @@ DAGs are one of the runtimes supported by Polyaxon.
 
 The file `dag.yaml` contains a DAG definition, it automates the journey we built manually in this tutorial:
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+name: automated-process
+description: runs an experiment, if the loss is higher than max_loss start a hyperparameter tuning process, and then print the best models
+inputs:
+- {name: max_loss, type: float, value: 0.01, description: "max loss to start a tuning job."}
+- {name: top, type: int, value: 5, description: "top jobs."}
+dag:
+  operations:
+  - name: experiment
+    urlRef: "https://raw.githubusercontent.com/polyaxon/polyaxon-quick-start/master/scheduling/experimentation/typed.yaml"
+    params:
+      learning_rate:
+        value: 0.005
+      epochs:
+        value: 10
+  - name: tune
+    urlRef: "https://raw.githubusercontent.com/polyaxon/polyaxon-quick-start/master/scheduling/experimentation/typed.yaml"
+    params:
+      upstream_loss:
+        ref: ops.experiment
+        value: outputs.loss
+        contextOnly: true
+      max_loss:
+        ref: dag
+        value: inputs.max_loss
+        contextOnly: true
+    conditions: "{{ upstream_loss > max_loss }}"
+    matrix:
+      kind: random
+      concurrency: 2
+      numRuns: 20
+      params:
+        learning_rate:
+          kind: linspace
+          value: 0.001:0.1:5
+        dropout:
+          kind: choice
+          value: [0.25, 0.3]
+        conv_activation:
+          kind: pchoice
+          value: [[relu, 0.1], [sigmoid, 0.8]]
+        epochs:
+          kind: choice
+          value: [5, 10]
+  - name: best_model
+    dependencies: [experiment, tune]
+    trigger: all_done
+    params:
+      top:
+        ref: dag
+        value: inputs.top
+        contextOnly: true
+    component:
+      init:
+      - git: {url: "https://github.com/polyaxon/polyaxon-quick-start"}
+      container:
+        image: polyaxon/polyaxon-quick-start
+        workingDir: "{{ globals.artifacts_path }}/polyaxon-quick-start/scheduling"
+        command: [python3, best_models.py]
+        args: ["--project={{ globals.project_name }}", "--top={{ top }}"]
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 version: 1.1
 kind: component
@@ -85,6 +155,10 @@ run:
           command: [python3, best_models.py]
           args: ["--project={{ globals.project_name }}", "--top={{ top }}"]
 ```
+
+</Tab>
+
+</LangTabs>
 
 This DAG will start an experiment, if the experiment has a `loss > max_loss`
 it will start a tuning job based on a random search algorithm. Finally, it will run a container to print the best 5 models.

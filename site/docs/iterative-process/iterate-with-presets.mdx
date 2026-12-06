@@ -22,11 +22,52 @@ Run the commands from the root of the `polyaxon-quick-start` repository used by 
 
 In order to make the component work in different situations, i.e. get executed based on an initialized git repo or from local code, we will start by removing the git initializer and the `container.workingDir` section:
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+name: experiment-with-presets
+tags: [examples]
+
+inputs:
+- {name: conv1_size, type: int, value: 32}
+- {name: conv2_size, type: int, value: 64}
+- {name: dropout, type: float, value: 0.2}
+- {name: hidden1_size, type: int, value: 500}
+- {name: conv_activation, type: str, value: relu}
+- {name: dense_activation, type: str, value: relu}
+- {name: optimizer, type: str, value: adam}
+- {name: learning_rate, type: float, value: 0.01}
+- {name: epochs, type: int, value: 1}
+outputs:
+- {name: loss, type: float}
+- {name: accuracy, type: float}
+
+container:
+  image: polyaxon/polyaxon-quick-start
+  command: [python3, model.py]
+  args: [
+    "--conv1_size={{ conv1_size }}",
+    "--conv2_size={{ conv2_size }}",
+    "--dropout={{ dropout }}",
+    "--hidden1_size={{ hidden1_size }}",
+    "--optimizer={{ optimizer }}",
+    "--conv_activation={{ conv_activation }}",
+    "--dense_activation={{ dense_activation }}",
+    "--learning_rate={{ learning_rate }}",
+    "--epochs={{ epochs }}"
+  ]
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 version: 1.1
 kind: component
-name: typed-experiment
-description: experiment with inputs
+name: experiment-with-presets
 tags: [examples]
 
 inputs:
@@ -38,7 +79,7 @@ inputs:
 - {name: dense_activation, type: str, value: relu, isOptional: true}
 - {name: optimizer, type: str, value: adam, isOptional: true}
 - {name: learning_rate, type: float, value: 0.01, isOptional: true}
-- {name: epochs, type: int}
+- {name: epochs, type: int, value: 1, isOptional: true}
 outputs:
 - {name: loss, type: float}
 - {name: accuracy, type: float}
@@ -47,7 +88,7 @@ run:
   kind: job
   container:
     image: polyaxon/polyaxon-quick-start
-    command: ["python3", "model.py"]
+    command: [python3, model.py]
     args: [
       "--conv1_size={{ conv1_size }}",
       "--conv2_size={{ conv2_size }}",
@@ -61,6 +102,10 @@ run:
     ]
 ```
 
+</Tab>
+
+</LangTabs>
+
 You can view this file under `scheduling/presets/`. The same folder contains the other files used with this component.
 
 If we try to execute this component, it will fail, since the container cannot resolve the file `model.py`.
@@ -70,12 +115,31 @@ we can prevent users from attempting to submit this file, wait for the operation
 and then check the logs to find out that the container is missing the code.
 Polyaxon's specification has a section called `template` that we can add to any polyaxonfile to prevent running it without proper initialization:
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+template:
+  enabled: true
+  description: "This polyaxonfile requires a preset to run correctly."
+  fields: ["container.workingDir"]
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 template:
   enabled: true
   description: "This polyaxonfile requires a preset to run correctly."
   fields: ["runPatch.container.workingDir"]
 ```
+
+</Tab>
+
+</LangTabs>
 
 > **Note**: You can learn more about the [template section here](/docs/references/polyaxonfile/specification/template/)
 
@@ -93,11 +157,28 @@ polyaxon run \
 
 By running this command we will supplement the main component with the additional section that resolves the path to `model.py` from the uploaded code:
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+container:
+  workingDir: "{{ globals.run_artifacts_path }}/uploads"
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 runPatch:
   container:
     workingDir: "{{ globals.run_artifacts_path }}/uploads"
 ```
+
+</Tab>
+
+</LangTabs>
 
 ## Using the git integration
 
@@ -115,11 +196,28 @@ polyaxon run \
 
 By running this command we will supplement the main component with the additional section that resolves the path to `model.py` from the git integration:
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+container:
+  workingDir: "{{ globals.artifacts_path }}/polyaxon-quick-start/scheduling"
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 runPatch:
   container:
     workingDir: "{{ globals.artifacts_path }}/polyaxon-quick-start/scheduling"
 ```
+
+</Tab>
+
+</LangTabs>
 
 ## Using the custom git preset and git workingDir
 
@@ -137,11 +235,28 @@ polyaxon run \
 
 By running this command we will supplement the main component with the additional section that resolves the path to `model.py` from the git preset:
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+container:
+  workingDir: "{{ globals.artifacts_path }}/polyaxon-quick-start/scheduling"
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 runPatch:
   container:
     workingDir: "{{ globals.artifacts_path }}/polyaxon-quick-start/scheduling"
 ```
+
+</Tab>
+
+</LangTabs>
 
 ## More presets
 

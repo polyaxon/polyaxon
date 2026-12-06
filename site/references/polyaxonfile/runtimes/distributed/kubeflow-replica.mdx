@@ -23,6 +23,9 @@ TFJob/MPIJob/PytorchJob.
   - __sidecars__: List[[sidecar containers](/docs/references/polyaxonfile/specification/sidecars/)],
     optional
   - __container__: [Kubernetes Container](https://kubernetes.io/docs/concepts/containers/)
+  - __cmd__: Union[str, List[str]], optional
+  - __env__: Dict[str, str], optional
+  - __resources__: Dict[str, Union[str, int, float]], optional
 
 ## YAML usage
 
@@ -35,6 +38,9 @@ worker:
   init:
   sidecars:
   container:
+  cmd:
+  env:
+  resources:
 ```
 
 ## Python usage
@@ -197,3 +203,56 @@ worker:
     name: tensorflow:2.1
     command: ["python", "/plx-context/artifacts/my-code-repo/model.py"]
 ```
+
+### cmd
+
+> **Note**: Available in Polyaxon 2.21.0 and later.
+
+A string or a list of shell lines for this role's main container, lowered with the
+rules of the root [`cmd` shortcut](/docs/references/polyaxonfile/specification/shortcuts/#cmd).
+
+```yaml
+worker:
+  container:
+    image: python:3.12-slim
+  cmd:
+    - pip install -r requirements.txt
+    - python train.py
+```
+
+### env
+
+> **Note**: Available in Polyaxon 2.21.0 and later.
+
+A mapping of names to string values for this role's main container, merged with the
+rules of the root [`env` shortcut](/docs/references/polyaxonfile/specification/shortcuts/#env).
+
+```yaml
+ps:
+  env:
+    ROLE: ps
+```
+
+### resources
+
+> **Note**: Available in Polyaxon 2.21.0 and later.
+
+Requests and limits for this role's main container, with the rules of the root
+[`resources` shortcut](/docs/references/polyaxonfile/specification/shortcuts/#resources).
+Templated quantities stay in `container.resources`.
+
+```yaml
+ps:
+  resources:
+    cpu: 4
+    memory: 8Gi
+worker:
+  resources:
+    cpu: "2..4"
+    gpu: 1
+```
+
+`cmd`, `env` and `resources` apply to this role only, with this `run`, before the root
+shortcuts and the `runPatch` of the same file. Root shortcuts apply to every role;
+a `runPatch` can target one role, for example `runPatch.ps.env`. Compiled operations
+contain only the resulting container fields.

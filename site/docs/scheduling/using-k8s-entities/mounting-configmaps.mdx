@@ -17,6 +17,31 @@ please check [the Kubernetes documentation](https://kubernetes.io/docs/concepts/
 
 In this section, we will demonstrate how to mount configmaps manually as environment variables in a job, but the same steps can be followed to mount configmaps in services or distributed jobs.
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+...
+container:
+  command: ..
+  envFrom:
+  - configMapRef:
+      name: my-configmap1
+  - configMapRef:
+      name: my-configmap2
+  env:
+  - name: secret-name
+    valueFrom:
+      configMapKeyRef:
+        name: my-configmap3
+        key: secret-key
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 kind: component
 ...
@@ -26,9 +51,9 @@ run:
     command: ..
     envFrom:
     - configMapRef:
-      name: my-configmap1
+        name: my-configmap1
     - configMapRef:
-      name: my-configmap2
+        name: my-configmap2
     env:
     - name: secret-name
       valueFrom:
@@ -37,9 +62,37 @@ run:
           key: secret-key
 ```
 
+</Tab>
+
+</LangTabs>
+
 ## Usage as a volume
 
 In this section, we will demonstrate how to mount a configmaps manually as volumes in a job, but the same steps can be followed to mount configmaps in services or distributed jobs.
+
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+...
+volumes:
+- name: config-vol-name
+  configMap:
+    name: config-name
+    items:
+    ...
+container:
+  command: ..
+  volumeMounts:
+  - name: config-vol-name
+    mountPath: "/config/path"
+    readOnly: true
+```
+
+</Tab>
+
+<Tab>
 
 ```yaml
 kind: component
@@ -60,10 +113,27 @@ run:
       readOnly: true
 ```
 
+</Tab>
+
+</LangTabs>
+
 ## Moving secrets to connections
 
 If you find yourself defining the same configmaps in all operations, or if you have non-Kubernetes experts using Polyaxon, 
 we suggest that you define those configmaps as custom connections, by doing so, users of the cluster will just request those configmaps using a single line:
+
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+...
+connections: [config1, config2]
+```
+
+</Tab>
+
+<Tab>
 
 ```yaml
 kind: component
@@ -72,5 +142,9 @@ run:
   kind: job
   connections: [config1, config2]
 ```
+
+</Tab>
+
+</LangTabs>
 
 Polyaxon will take care of the mechanics of converting those connections to environment variables or volumes and mounts.

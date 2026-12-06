@@ -33,23 +33,18 @@ tags: ["vllm", "llm-serving", "openai-compatible"]
 inputs:
 - name: model
   type: str
-  isOptional: true
   value: NousResearch/Meta-Llama-3-8B-Instruct
 - name: tensor_parallel_size
   type: int
-  isOptional: true
   value: 1
 - name: max_model_len
   type: int
-  isOptional: true
   value: 8192
 - name: dtype
   type: str
-  isOptional: true
   value: auto
 - name: gpu_memory_utilization
   type: float
-  isOptional: true
   value: 0.9
 service:
   ports: [8000]

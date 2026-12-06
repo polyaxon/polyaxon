@@ -28,6 +28,24 @@ polyaxon init -p quick-start --polyaxonignore
 
 There is one Polyaxonfile under `scheduling/git-integration`. It is the same as the `simple.yaml` file used earlier under `scheduling`; the only difference is that this version does not include an init section.
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+name: experiment-with-git
+description: Example with git integration
+tags: [examples]
+container:
+  image: polyaxon/polyaxon-quick-start
+  workingDir: "{{ globals.artifacts_path }}/polyaxon-quick-start/scheduling"
+  command: [python3, model.py]
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 version: 1.1
 kind: component
@@ -41,6 +59,10 @@ run:
     workingDir: "{{ globals.artifacts_path }}/polyaxon-quick-start/scheduling"
     command: [python3, model.py]
 ```
+
+</Tab>
+
+</LangTabs>
 
 ## Add a Git preset
 

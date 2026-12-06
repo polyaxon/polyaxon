@@ -19,6 +19,26 @@ but it should expect one of the inputs/outputs to be of type `date` or `datetime
 
 Hourly backfill example:
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+name: hourly-backfill
+inputs:
+- {name: dt, type: datetime}
+- {name: dummy_input1, type: str}
+- {name: dummy_input2, type: int}
+container:
+  image: DOCKER_IMAGE
+  command: ["execute", "backfill"]
+  args: ["--hour={{ dt }}"]
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 version: 1.1
 kind: component
@@ -35,7 +55,31 @@ run:
     args: ["--hour={{ dt }}"]
 ```
 
+</Tab>
+
+</LangTabs>
+
 Daily backfill example:
+
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+name: daily-backfill
+inputs:
+- {name: dt, type: date}
+- {name: dummy_input1, type: str}
+- {name: dummy_input2, type: int}
+container:
+  image: DOCKER_IMAGE
+  command: ["execute", "backfill"]
+  args: ["--day={{ dt }}"]
+```
+
+</Tab>
+
+<Tab>
 
 ```yaml
 version: 1.1
@@ -53,13 +97,17 @@ run:
     args: ["--day={{ dt }}"]
 ```
 
+</Tab>
+
+</LangTabs>
+
 ### Backfill Operations
 
 Hourly backfill example:
 
 ```yaml
 version: 1.1
-kind: operations
+kind: operation
 params:
   dummy_input1: {value: "test"}
   dummy_input2: {value: 10}
@@ -76,7 +124,7 @@ Daily backfill example:
 
 ```yaml
 version: 1.1
-kind: operations
+kind: operation
 params:
   dummy_input1: {value: "test"}
   dummy_input2: {value: 10}

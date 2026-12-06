@@ -16,6 +16,27 @@ Polyaxon service runs can expose interactive development capabilities through th
 
 ## Enable plugins
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+name: dev-service
+
+plugins:
+  tmux: true
+  sandbox: true
+  ssh: true
+
+service: {}
+container:
+  image: python:3.11
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 kind: component
 version: 1.1
@@ -30,10 +51,15 @@ run:
   kind: service
   container:
     image: python:3.11
-    command: ["sleep", "infinity"]
 ```
 
+</Tab>
+
+</LangTabs>
+
 Use only the plugins required by the workflow. For example, a browser shell only needs `tmux`; SDK-driven execution needs `sandbox`; IDE access needs `ssh`.
+
+With `sandbox` or `ssh` enabled, the container stays up without a command: the sandbox daemon, or an idle process for ssh, keeps it running. With `tmux` alone, set a long-running command, such as `command: ["sleep", "infinity"]`.
 
 ## Reconnectable shell
 

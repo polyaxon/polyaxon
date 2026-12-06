@@ -15,6 +15,21 @@ Your program can be written in any language, the only requirements to use this m
 
 Let's consider the `echo` command. This first version is available as `passing-params/args-static.yaml`:
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+name: static-message
+container:
+  image: busybox:stable
+  command: ["echo", "This is a test"]
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 version: 1.1
 kind: component
@@ -26,6 +41,10 @@ run:
     command: ["echo", "This is a test"]
 ```
 
+</Tab>
+
+</LangTabs>
+
 This is a simple program that prints information, you can run it using Polyaxon CLI:
 
 ```bash
@@ -34,19 +53,41 @@ polyaxon run -f passing-params/args-static.yaml -l
 
 In order to run this program with multiple values, we can keep changing the message manually or we can expose the message to print as an input and pass it as an argument:
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+name: message-parameter
+inputs:
+  - name: message
+    type: str
+container:
+  image: busybox:stable
+  command: ["echo", "{{ message }}"]
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 version: 1.1
 kind: component
 name: message-parameter
 inputs:
-- name: message
-  type: str
+  - name: message
+    type: str
 run:
   kind: job
   container:
     image: busybox:stable
     command: ["echo", "{{ message }}"]
 ```
+
+</Tab>
+
+</LangTabs>
 
 Now you can run multiple versions of this example without changing the Polyaxonfile:
 
@@ -136,6 +177,36 @@ we will pass the Python code [inline](/docs/iterative-process/iterate-with-inlin
 
 Let's save these changes under `passing-params/args-inline-python.yaml`:
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+name: inline-python-parameter
+inputs:
+  - name: message
+    type: str
+init:
+  - file:
+      content: |
+        import argparse
+
+        parser = argparse.ArgumentParser()
+        parser.add_argument("--message", type=str)
+        args = parser.parse_args()
+        print(args.message)
+      filename: message.py
+container:
+  image: python:3.11
+  workingDir: "{{ globals.artifacts_path }}"
+  command: [python3, message.py]
+  args: ["--message={{ message }}"]
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 version: 1.1
 kind: component
@@ -161,6 +232,10 @@ run:
     command: [python3, message.py]
     args: ["--message={{ message }}"]
 ```
+
+</Tab>
+
+</LangTabs>
 
 To run this example:
 
@@ -202,6 +277,26 @@ print(args.message)
 
 `passing-params/args-python/message.yaml` contains:
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+name: uploaded-python-parameter
+inputs:
+  - name: message
+    type: str
+container:
+  image: python:3.11
+  workingDir: "{{ globals.run_artifacts_path }}/uploads/passing-params/args-python"
+  command: [python3, message.py]
+  args: ["--message={{ message }}"]
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 version: 1.1
 kind: component
@@ -217,6 +312,10 @@ run:
     command: [python3, message.py]
     args: ["--message={{ message }}"]
 ```
+
+</Tab>
+
+</LangTabs>
 
 Use `--upload/-u` to upload `message.py` with the component:
 
@@ -244,6 +343,30 @@ print(args.message2)
 
 The explicit component is available as `passing-params/args-python/messages-explicit.yaml`:
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+name: explicit-message-parameters
+inputs:
+  - name: message1
+    type: str
+  - name: message2
+    type: str
+container:
+  image: python:3.11
+  workingDir: "{{ globals.run_artifacts_path }}/uploads/passing-params/args-python"
+  command: [python3, messages.py]
+  args:
+    - "--message1={{ message1 }}"
+    - "--message2={{ message2 }}"
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 version: 1.1
 kind: component
@@ -264,6 +387,10 @@ run:
       - "--message2={{ message2 }}"
 ```
 
+</Tab>
+
+</LangTabs>
+
 Run it with the two inputs:
 
 ```bash
@@ -274,6 +401,28 @@ polyaxon run -u -f passing-params/args-python/messages-explicit.yaml \
 ```
 
 For a component with many inputs, `params.as_args` generates the argument list in one line. The checked-in version is `passing-params/args-python/messages-all.yaml`:
+
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+name: all-message-parameters
+inputs:
+  - name: message1
+    type: str
+  - name: message2
+    type: str
+container:
+  image: python:3.11
+  workingDir: "{{ globals.run_artifacts_path }}/uploads/passing-params/args-python"
+  command: [python3, messages.py]
+  args: "{{ params.as_args }}"
+```
+
+</Tab>
+
+<Tab>
 
 ```yaml
 version: 1.1
@@ -292,6 +441,10 @@ run:
     command: [python3, messages.py]
     args: "{{ params.as_args }}"
 ```
+
+</Tab>
+
+</LangTabs>
 
 For these two inputs, `"{{ params.as_args }}"` resolves to the same two command-line arguments used by the explicit component.
 

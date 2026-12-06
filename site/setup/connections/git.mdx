@@ -46,6 +46,22 @@ params:
 
 Usage with a custom init container
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+service: {}
+init:
+  - connection: "repo-test"
+    container: {name: my-own-container, image: ...}
+container:
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 run:
   kind: service
@@ -55,8 +71,27 @@ run:
   container:
 ```
 
+</Tab>
+
+</LangTabs>
+
 
 Specific branch or commit:
+
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+init:
+  - connection: "repo-test"
+    git: {revision: branchA}
+container:
+```
+
+</Tab>
+
+<Tab>
 
 ```yaml
 run:
@@ -67,27 +102,81 @@ run:
   container:
 ```
 
+</Tab>
+
+</LangTabs>
+
 Overriding the default git url:
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
 ```yaml
-params:
+init:
+  - connection: "repo-test"
+    git: {url: https://new.com}
+```
+
+</Tab>
+
+<Tab>
+
+```yaml
+run:
   kind: job
   init:
     - connection: "repo-test"
       git: {url: https://new.com}
 ```
 
+</Tab>
+
+</LangTabs>
+
 Passing flags:
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
 ```yaml
-params:
+init:
+  - connection: "repo-test"
+    git: {flags: [--experimental-fetch, --depth 1, --recurse-submodules]}
+```
+
+</Tab>
+
+<Tab>
+
+```yaml
+run:
   kind: job
   init:
     - connection: "repo-test"
       git: {flags: [--experimental-fetch, --depth 1, --recurse-submodules]}
 ```
 
+</Tab>
+
+</LangTabs>
+
 ### Example using the connection inside the main container
+
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+service: {}
+connections: ["repo-test"]
+container:
+```
+
+</Tab>
+
+<Tab>
 
 ```yaml
 run:
@@ -95,6 +184,10 @@ run:
   connections: ["repo-test"]
   container:
 ```
+
+</Tab>
+
+</LangTabs>
 
 ## Connecting public repos
 
@@ -118,19 +211,39 @@ connections:
 You can create a polyaxonfile to run a job that uses a this git repo
 
 
-```yaml
-kind: experiment
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
 
-build:
-  image: tensorflow/tensorflow:1.4.1-py3
-  commit: 62b264813aaf5cba3a81919c623ea55c3f79698f
+<Tab>
+
+```yaml
+init:
+  - connection: "polyaxon-quick-start"
+container:
+  image: polyaxon/polyaxon-quick-start
+  workingDir: "{{ globals.artifacts_path }}/polyaxon-quick-start/scheduling"
+  command: [python3, model.py]
+```
+
+</Tab>
+
+<Tab>
+
+```yaml
+version: 1.1
+kind: component
 run:
   kind: job
   init:
     - connection: "polyaxon-quick-start"
   container:
+    image: polyaxon/polyaxon-quick-start
+    workingDir: "{{ globals.artifacts_path }}/polyaxon-quick-start/scheduling"
     command: [python3, model.py]
 ```
+
+</Tab>
+
+</LangTabs>
 
 ## Connecting private repos
 

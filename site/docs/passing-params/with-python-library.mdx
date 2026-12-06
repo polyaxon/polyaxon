@@ -26,6 +26,33 @@ print(client.get_inputs())
 
 In order to run this program, we can use the following Polyaxonfile [`passing-params/python-run-client.yaml`](https://github.com/polyaxon/polyaxon-quick-start/blob/master/passing-params/python-run-client.yaml):
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+name: python-run-client-parameters
+inputs:
+  - name: message
+    type: str
+init:
+  - file:
+      content: |
+        from polyaxon.client import RunClient
+
+        client = RunClient()
+        print(client.get_inputs())
+      filename: main.py
+container:
+  image: polyaxon/polyaxon-quick-start
+  workingDir: "{{ globals.artifacts_path }}"
+  command: [python3, main.py]
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 version: 1.1
 kind: component
@@ -42,13 +69,16 @@ run:
 
           client = RunClient()
           print(client.get_inputs())
-
         filename: main.py
   container:
     image: polyaxon/polyaxon-quick-start
     workingDir: "{{ globals.artifacts_path }}"
     command: [python3, main.py]
 ```
+
+</Tab>
+
+</LangTabs>
 
 Now you can run multiple version of this example:
 
@@ -81,6 +111,33 @@ print(tracking.TRACKING_RUN.get_inputs())
 
 The Polyaxonfile is available as [`passing-params/python-tracking.yaml`](https://github.com/polyaxon/polyaxon-quick-start/blob/master/passing-params/python-tracking.yaml):
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+name: python-tracking-parameters
+inputs:
+  - name: message
+    type: str
+init:
+  - file:
+      content: |
+        from polyaxon import tracking
+
+        tracking.init()
+        print(tracking.TRACKING_RUN.get_inputs())
+      filename: main.py
+container:
+  image: polyaxon/polyaxon-quick-start
+  workingDir: "{{ globals.artifacts_path }}"
+  command: [python3, main.py]
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 version: 1.1
 kind: component
@@ -97,13 +154,16 @@ run:
 
           tracking.init()
           print(tracking.TRACKING_RUN.get_inputs())
-
         filename: main.py
   container:
     image: polyaxon/polyaxon-quick-start
     workingDir: "{{ globals.artifacts_path }}"
     command: [python3, main.py]
 ```
+
+</Tab>
+
+</LangTabs>
 
 Now you can run multiple version of this example:
 

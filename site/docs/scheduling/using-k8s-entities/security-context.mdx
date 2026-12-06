@@ -11,6 +11,23 @@ By default, Polyaxon operations run without a security context, and pods run as 
 
 If you need to configure a security context for your jobs and services, you can use the [environment.securityContext](/docs/references/polyaxonfile/specification/environment/#securitycontext) section:
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+...
+environment:
+  securityContext:
+    runAsUser: 1000
+    runAsGroup: 3000
+    fsGroup: 2000
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 kind: component
 ...
@@ -23,6 +40,10 @@ run:
       fsGroup: 2000
 ```
 
+</Tab>
+
+</LangTabs>
+
 If you are running a distributed operation, you can provide a security context per replica as well.
 
 ## Container-only settings
@@ -30,6 +51,22 @@ If you are running a distributed operation, you can provide a security context p
 `environment.securityContext` is the Pod security context, it applies to all containers of the Pod.
 Settings that only exist on containers, such as `privileged`, `capabilities`, `allowPrivilegeEscalation` and `readOnlyRootFilesystem`,
 go in the container's `securityContext`, see the [Kubernetes docs](https://kubernetes.io/docs/tasks/configure-pod-container/security-context/#set-the-security-context-for-a-container):
+
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+...
+container:
+  image: quay.io/buildah/stable:latest
+  securityContext:
+    privileged: true
+```
+
+</Tab>
+
+<Tab>
 
 ```yaml
 kind: component
@@ -41,6 +78,10 @@ run:
     securityContext:
       privileged: true
 ```
+
+</Tab>
+
+</LangTabs>
 
 ## Global configuration
 

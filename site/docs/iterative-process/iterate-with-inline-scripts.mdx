@@ -18,6 +18,26 @@ Sometime users may want to execute a script in their operation or to generate a 
 
 This example shows how to initialize a python script without cloning a repo or uploading code:
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+init:
+  - file:
+      content: |
+        print("Hello World")
+      filename: script.py
+container:
+  image: polyaxon/polyaxon-quick-start
+  workingDir: "{{ globals.artifacts_path }}"
+  command: [python3, -u, script.py]
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 version: 1.1
 kind: component
@@ -33,6 +53,10 @@ run:
     workingDir: "{{ globals.artifacts_path }}"
     command: [python3, -u, script.py]
 ```
+
+</Tab>
+
+</LangTabs>
 
 This example creates a file `script.py` in the init section and executes it in the main container.
 
@@ -93,6 +117,28 @@ init:
 
 ## Running a bash script
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+init:
+  - file:
+      content: |
+        echo 'This is a test.' | wc -w
+      filename: script.sh
+      chmod: "+x"
+container:
+  image: polyaxon/polyaxon-quick-start
+  workingDir: "{{ globals.artifacts_path }}"
+  command: ['/bin/bash', '-c']
+  args: ['./script.sh']
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 version: 1.1
 kind: component
@@ -111,8 +157,48 @@ run:
     args: ['./script.sh']
 ```
 
+</Tab>
+
+</LangTabs>
+
 
 ## Initializing a YAML file
+
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+init:
+  - file:
+      content: |
+        version: 1.1
+        kind: component
+        run:
+          kind: job
+          init:
+            - file:
+                content: |
+                  echo 'This is a test.' | wc -w
+                filename: script.sh
+                chmod: "+x"
+          container:
+            image: polyaxon/polyaxon-quick-start
+            workingDir: "{{ globals.artifacts_path }}"
+            command: ['/bin/bash', '-c']
+            args: ['./script.sh']
+      filename: polyaxonfile.yaml
+      chmod: "+x"
+container:
+  image: polyaxon/polyaxon-cli
+  workingDir: "{{ globals.artifacts_path }}"
+  command: ['polyaxon', "check", '-f']
+  args: ['polyaxonfile.yaml']
+```
+
+</Tab>
+
+<Tab>
 
 ```yaml
 version: 1.1
@@ -145,3 +231,7 @@ run:
     command: ['polyaxon', "check", '-f']
     args: ['polyaxonfile.yaml']
 ```
+
+</Tab>
+
+</LangTabs>

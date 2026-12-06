@@ -44,7 +44,7 @@ please check the [param section](/docs/references/polyaxonfile/specification/par
 - __Args__:
   - __name__: str
   - __description__: str, optional
-  - __type__: str, any python type hint, pydantic built-in types, and gcs, s3, wasb, dockerfile, git, image, event, artifacts, path, metric, metadata, date, datetime.
+  - __type__: str, one of gcs, s3, wasb, dockerfile, git, image, event, artifacts, path, metric, metadata, date, datetime, or a type expression such as `int`, `List[str]`, or `Dict[str, Any]` built from builtin, typing, pydantic, and Polyaxon types.
   - __value__: any, optional
   - __is_optional__: bool, optional (**Deprecated**)
   - __is_list__: bool, optional
@@ -143,7 +143,8 @@ inputs:
 
 for more details about composite type validation and schema,
 please check the [types section](/docs/references/polyaxonfile/specification/types/),
-possible types include any python type hint, pydantic built-in types, and:
+possible types include type expressions built from builtin, typing, pydantic, and Polyaxon types
+(for example `int`, `List[str]`, `Optional[Dict[str, Any]]`, or `List[V1GitType]`), and:
   * URI: "uri"
   * LIST: "list"
   * GCS: "gcs"
@@ -380,6 +381,47 @@ If you pass the value `4.4` for the learning rate it will raise a validation err
 
 ## Example
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+inputs:
+  - name: batch_size
+    description: batch size
+    value: 128
+    type: int
+  - name: num_steps
+    value: 500
+    type: int
+  - name: learning_rate
+    value: 0.001
+    type: float
+  - name: dropout
+    value: 0.25
+    type: float
+  - name: num_epochs
+    value: 1
+    type: int
+  - name: activation
+    value: relu
+    type: str
+container:
+  image: foo:bar
+  command: [python3, model.py]
+  args: [
+      "--batch_size={{ batch_size }}",
+      "--num_steps={{ num_steps }}",
+      "--learning_rate={{ learning_rate }}",
+      "--dropout={{ dropout }}",
+      "--num_epochs={{ num_epochs }}",
+      "--activation={{ activation }}"
+  ]
+```
+
+</Tab>
+
+<Tab>
 
 ```yaml
 version: 1.1
@@ -392,38 +434,42 @@ inputs:
     type: int
   - name: num_steps
     isOptional: true
-    default: 500
+    value: 500
     type: int
   - name: learning_rate
     isOptional: true
-    default: 0.001
+    value: 0.001
     type: float
   - name: dropout
     isOptional: true
-    default: 0.25
+    value: 0.25
     type: float
   - name: num_epochs
     isOptional: true
-    default: 1
+    value: 1
     type: int
   - name: activation
     isOptional: true
-    default: relu
+    value: relu
     type: str
 run:
   kind: job
-  image: foo:bar
   container:
+    image: foo:bar
     command: [python3, model.py]
     args: [
         "--batch_size={{ batch_size }}",
         "--num_steps={{ num_steps }}",
         "--learning_rate={{ learning_rate }}",
-        "--dropout={{ dropout }",
+        "--dropout={{ dropout }}",
         "--num_epochs={{ num_epochs }}",
         "--activation={{ activation }}"
     ]
 ```
+
+</Tab>
+
+</LangTabs>
 
 ### Running a typed component using the CLI
 

@@ -40,9 +40,9 @@ Please check the [DAG specification](/docs/references/polyaxonfile/orchestration
 
 ## Example
 
-Here's a simple example of running a pipeline using Polyflow. The short form uses the root `dag` section (Polyaxon 2.20.0 and later); the full form is the native `run` section:
+Here's a simple example of running a pipeline using Polyflow:
 
-<Tabs items={["Short", "Full"]}>
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
 
 <Tab>
 
@@ -67,18 +67,19 @@ dag:
       environment:
         nodeSelector: {polyaxon: experiments}
         serviceAccountName: my-service
-      run:
-        kind: job
-        container:
-          image: data-processing-image
-          command: [run.sh]
-          args: ["--input-bucket"]
+      container:
+        image: data-processing-image
+        command: [run.sh]
+        args: ["--input-bucket"]
 ```
 
 </Tab>
+
 <Tab>
 
 ```yaml
+version: 1.1
+kind: component
 name: test-pipeline
 run:
   kind: dag
@@ -97,11 +98,11 @@ run:
       inputs:
         - name: input-bucket
           type: s3
-      environment:
-        nodeSelector: {polyaxon: experiments}
-        serviceAccountName: my-service
       run:
         kind: job
+        environment:
+          nodeSelector: {polyaxon: experiments}
+          serviceAccountName: my-service
         container:
           image: data-processing-image
           command: [run.sh]
@@ -109,6 +110,7 @@ run:
 ```
 
 </Tab>
-</Tabs>
+
+</LangTabs>
 
 This is a pipeline that executes two operations one after another, one operation is a job defined inline, and the other one is a component defined in the Component Hub.

@@ -25,6 +25,34 @@ print(os.environ.get("MESSAGE"))
 
 In order to run this program, we can use the following Polyaxonfile [`passing-params/env-vars.yaml`](https://github.com/polyaxon/polyaxon-quick-start/blob/master/passing-params/env-vars.yaml):
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+name: environment-variable-parameter
+inputs:
+  - name: message
+    type: str
+init:
+  - file:
+      content: |
+        import os
+
+        print(os.environ.get("MESSAGE"))
+      filename: message.py
+container:
+  image: python:3.11
+  workingDir: "{{ globals.artifacts_path }}"
+  command: [python3, message.py]
+env:
+  MESSAGE: "{{ message }}"
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 version: 1.1
 kind: component
@@ -50,6 +78,10 @@ run:
         value: "{{ message }}"
 ```
 
+</Tab>
+
+</LangTabs>
+
 Now you can run multiple version of this example:
 
 ```bash
@@ -67,11 +99,28 @@ polyaxon run -f passing-params/env-vars.yaml -P message="test 2" -l
 To improve the previous process, Polyaxon IO/Params specification has an option to expose the value to an environment variable automatically.
 Instead of manually using the configuration:
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+env:
+  MESSAGE: "{{ message }}"
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
     env:
       - name: MESSAGE
         value: "{{ message }}"
 ```
+
+</Tab>
+
+</LangTabs>
 
 It's possible to use the specification `toEnv` to tell Polyaxon to expose the variable:
 

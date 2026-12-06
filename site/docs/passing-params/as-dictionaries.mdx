@@ -10,6 +10,38 @@ Use a dictionary input when related values should travel together as one configu
 
 The following component accepts one required dictionary named `config`. The `toEnv` setting exposes its resolved value as `TRAINING_CONFIG`:
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+name: dictionary-config
+
+inputs:
+- name: config
+  type: dict
+  toEnv: TRAINING_CONFIG
+
+init:
+- file:
+    filename: main.py
+    content: |
+      import json
+      import os
+
+      config = json.loads(os.environ["TRAINING_CONFIG"])
+      print(f"learning_rate={config['learning_rate']}")
+      print(f"epochs={config['epochs']}")
+container:
+  image: python:3.11
+  workingDir: "{{ globals.artifacts_path }}"
+  command: [python3, main.py]
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 version: 1.1
 kind: component
@@ -37,6 +69,10 @@ run:
     workingDir: "{{ globals.artifacts_path }}"
     command: [python3, main.py]
 ```
+
+</Tab>
+
+</LangTabs>
 
 The component is available as `passing-params/dictionary.yaml`. Pass the dictionary as JSON:
 

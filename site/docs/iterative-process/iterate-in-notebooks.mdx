@@ -31,6 +31,22 @@ polyaxon run --hub jupyterlab:tensorflow -w
 Since the notebook is created with a Polyaxonfile, it can be customized similar to as any other job or service, e.g. instead of just executing `polyaxon run`
 we can create an operation to customize the environment, request GPUs, define termination ... when a predefined public component is limiting users can create their own component:
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+hubRef: jupyterlab:tensorflow
+resources:
+  cpu: "200m..1"
+  memory: 512Mi..2Gi
+  gpu: 1
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 version: 1.1
 kind: operation
@@ -40,13 +56,17 @@ runPatch:
     resources:
       requests:
         cpu: 200m
-        gpu: 1
-        memory: 512
+        memory: 512Mi
+        nvidia.com/gpu: 1
       limits:
-        cpu: 1
-        gpu: 1
-        memory: 2048
+        cpu: "1"
+        memory: 2Gi
+        nvidia.com/gpu: 1
 ```
+
+</Tab>
+
+</LangTabs>
 
 ## Stop a notebook
 

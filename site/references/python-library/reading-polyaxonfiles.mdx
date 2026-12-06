@@ -98,6 +98,25 @@ plx_file = get_specification(
 Once you read the content of Polyaxonfile, you will get a Python class if the file passed and is valid,
 and you will be able to interact with it as any Python object.
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+name: test
+tags: ['foo', 'bar']
+params:
+  num_masks: {value: 2}
+
+container:
+  image: some-image:version
+  command: [python, train.py]
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 kind: operation
 name: test
@@ -113,7 +132,31 @@ component:
       command: [python, train.py]
 ```
 
+</Tab>
+
+</LangTabs>
+
 You can read this file:
+
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```python
+from polyaxon.k8s import V1Container
+from polyaxon.polyaxonfile import OperationSpecification
+
+spec = OperationSpecification.read("polyaxonfile.yaml")
+assert spec.name == "test"
+compiled = OperationSpecification.compile_operation(spec)
+assert isinstance(compiled.run.container, V1Container)
+assert compiled.run.container.image == "some-image:version"
+assert compiled.run.container.command == ["python", "train.py"]
+```
+
+</Tab>
+
+<Tab>
 
 ```python
 from polyaxon.k8s import V1Container
@@ -126,5 +169,11 @@ assert isinstance(component.run.container, V1Container)
 assert component.run.container.image == "some-image:version"
 assert component.run.container.command == ["python", "train.py"]
 ```
+
+</Tab>
+
+</LangTabs>
+
+Shortcuts such as `container` stay on the object as written until the operation is compiled; `compile_operation` applies them and returns the resolved `run`, so it works for both forms.
 
 Please check the [specification docs](/docs/references/polyaxonfile/specification/overview/)

@@ -52,35 +52,27 @@ tags: ["unsloth", "llm", "finetuning"]
 inputs:
 - name: model_name
   type: str
-  isOptional: true
   value: unsloth/Llama-3.2-1B-Instruct
 - name: dataset_name
   type: str
-  isOptional: true
   value: yahma/alpaca-cleaned
 - name: dataset_split
   type: str
-  isOptional: true
   value: train
 - name: dataset_text_field
   type: str
-  isOptional: true
   value: text
 - name: max_seq_length
   type: int
-  isOptional: true
   value: 2048
 - name: max_steps
   type: int
-  isOptional: true
   value: 60
 - name: learning_rate
   type: float
-  isOptional: true
   value: 0.0002
 - name: save_merged
   type: bool
-  isOptional: true
   value: false
 init:
 - file:

@@ -38,11 +38,9 @@ name: click-cli
 inputs:
 - name: count
   type: int
-  isOptional: true
   value: 1
 - name: name
   type: str
-  isOptional: true
   value: World
 container:
   image: polyaxon/polyaxon-examples:clis
@@ -92,11 +90,9 @@ name: click-cli
 inputs:
 - name: count
   type: int
-  isOptional: true
   value: 1
 - name: name
   type: str
-  isOptional: true
   value: World
 init:
   - file:

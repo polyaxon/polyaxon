@@ -59,12 +59,30 @@ Each one of these files can define the node labels, annotations, tolerations and
 
 For example The `gpu_experiments.yaml` can contain the following specification:
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+environment:
+  nodeSelector:
+    node_label: gpu-experiments
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 runPatch:
   environment:
     nodeSelector:
       node_label: gpu-experiments
 ```
+
+</Tab>
+
+</LangTabs>
 
 you can commit these files with your git projects, and other users in your cluster don't have to learn how to request GPUs in their jobs or go through the same steps to define the environment section,
 they can just use the override argument:
@@ -81,7 +99,7 @@ or
 polyaxon run --url ... -f presets/gpu_experiments.yaml
 ```
 
-Polyaxon will extend the main operation with all sections defined in `gpu_experiments.yaml` following the `patchStrategy` if defined in the preset otherwise use the default `replace` patch strategy.
+Polyaxon will extend the main operation with all sections defined in `gpu_experiments.yaml` following the `patchStrategy` if defined in the preset otherwise use the default `post_merge` patch strategy.
 
 Note that `isPreset: true` is optional, anything that comes after the main component/operation using the override argument `-f` will be considered a preset even if it does not contain the `isPreset` flag.
 
@@ -89,6 +107,20 @@ Note that `isPreset: true` is optional, anything that comes after the main compo
 
 You can also define presets to extract information about resources requirements, for example you might define `small_instance.yaml`, `medium_instance.yaml`, and `large_instance.yaml`.
 The content of these presets can contain information about resources requests and limits, for instance the `large_instance.yaml`
+
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+patchStrategy: isnull
+resources:
+  gpu: "..4"
+```
+
+</Tab>
+
+<Tab>
 
 ```yaml
 patchStrategy: isnull
@@ -98,6 +130,10 @@ runPatch:
       limits:
         nvidia.com/gpu: 4
 ```
+
+</Tab>
+
+</LangTabs>
 
 You can also use one or more presets:
 

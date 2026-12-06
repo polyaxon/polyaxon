@@ -90,10 +90,39 @@ if __name__ == '__main__':
 
 The custom component has a single input, it expects a run uuid, it then loads the model and copy it under the path `polyaxon-ml-serving/streamlit-app/model.joblib`.
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+name: streamlit-iris-classification
+tags: ["streamlit", "app"]
+
+inputs:
+- name: uuid
+  type: str
+
+service:
+  ports: [8501]
+  rewritePath: true
+init:
+- git: {"url": "https://github.com/polyaxon/polyaxon-ml-serving"}
+- artifacts: {"files": [["{{ uuid }}/outputs/model/model.joblib", "{{ globals.artifacts_path }}/polyaxon-ml-serving/streamlit-app/model.joblib"]]}
+container:
+  image: polyaxon/polyaxon-examples:ml-serving
+  workingDir: "{{ globals.artifacts_path }}/polyaxon-ml-serving/streamlit-app"
+  command: [streamlit, run, app.py]
+  args: ["--", "--model-path=./model.joblib"]
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 version: 1.1
 kind: component
-name: iris-classification
+name: streamlit-iris-classification
 tags: ["streamlit", "app"]
 
 inputs:
@@ -113,6 +142,10 @@ run:
     command: [streamlit, run, app.py]
     args: ["--", "--model-path=./model.joblib"]
 ```
+
+</Tab>
+
+</LangTabs>
 
 To schedule the app with Polyaxon:
 

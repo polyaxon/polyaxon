@@ -15,6 +15,20 @@ to select which nodes should be used for running your operations.
 
 To enable GPUs for your operations, you just need to set the GPU limits/requests on the container resources section, similar to Kubernetes.
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+...
+resources:
+  gpu: 2
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 run:
   kind: job
@@ -25,6 +39,10 @@ run:
         nvidia.com/gpu: "2"
 ...
 ```
+
+</Tab>
+
+</LangTabs>
 
 In Python
 
@@ -42,20 +60,40 @@ container = k8s.V1Container(
 If the cluster has multiple node pools with different GPU types,
 you can specify the GPU type by using a node selector in the [environment section](/docs/references/polyaxonfile/specification/environment/), e.g. GKE:
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
 ```yaml
+...
 environment:
   nodeSelector:
     cloud.google.com/gke-accelerator: nvidia-tesla-p4
+resources:
+  gpu: 2
+```
+
+</Tab>
+
+<Tab>
+
+```yaml
 ...
 run:
   kind: job
+  environment:
+    nodeSelector:
+      cloud.google.com/gke-accelerator: nvidia-tesla-p4
   container:
     ...
     resources:
       limits:
         nvidia.com/gpu: "2"
-...
 ```
+
+</Tab>
+
+</LangTabs>
 
 In Python
 
@@ -80,18 +118,40 @@ To use [TPUs](https://cloud.google.com/tpu/docs/kubernetes-engine-setup) for you
 you just need to set the TPU limits/requests on the container resources section, similar to Kubernetes,
 additionally you need to set the required annotations on the [environment section](/docs/references/polyaxonfile/specification/environment/).
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
 ```yaml
+...
 environment:
   annotations:
     tf-version.cloud-tpus.google.com: "1.12"
-...
-container:
-  ...
-  resources:
-    limits:
-      cloud-tpus.google.com/v2: "8"
-...
+resources:
+  cloud-tpus.google.com/v2: 8
 ```
+
+</Tab>
+
+<Tab>
+
+```yaml
+...
+run:
+  kind: job
+  environment:
+    annotations:
+      tf-version.cloud-tpus.google.com: "1.12"
+  container:
+    ...
+    resources:
+      limits:
+        cloud-tpus.google.com/v2: "8"
+```
+
+</Tab>
+
+</LangTabs>
 
 In Python
 

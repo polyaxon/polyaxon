@@ -92,6 +92,31 @@ It will load all data in that S3 bucket before starting the experiment.
 
 ### Usage in initializers
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+init:
+- artifacts:
+    files: ["file1", "/path/to/file2"]
+- artifacts:
+    files: [["file1", "to/this/path/file1"], "/path/to/file2"]
+- artifacts:
+    dirs: ["/tensorboard-logs"]
+  connection: foo
+- artifacts:
+    dirs: ["/"]
+  connection: s3-datase
+
+container:
+  ...
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 version:  1.1
 kind: component
@@ -112,6 +137,10 @@ run:
   container:
     ...
 ```
+
+</Tab>
+
+</LangTabs>
 
 ### Python usage
 
@@ -235,6 +264,26 @@ params:
 
 ### Usage in initializers
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+init:
+- git: {"url": "https://github.com/tensorflow/models"}
+- git:
+    revision: branchA
+  connection: my-git-connection
+- git:
+    flags: ["--recursive", "-c http.sslVerify=false"]
+  connection: my-git-connection
+...
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 version:  1.1
 kind: component
@@ -250,6 +299,10 @@ run:
     connection: my-git-connection
   ...
 ```
+
+</Tab>
+
+</LangTabs>
 
 ### Python usage
 
@@ -396,8 +449,31 @@ params:
 
 ### Usage in initializers
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
 ```yaml
- ```yaml
+init:
+- file:
+    filename: script.sh
+    chmod: +x
+    content: |
+      #!/usr/bin/env bash
+
+      echo 'This is a test.' | wc -w
+- file:
+    filename: script.py
+    content: |
+      print("hello world")
+  ...
+```
+
+</Tab>
+
+<Tab>
+
+```yaml
 version:  1.1
 kind: component
 run:
@@ -416,6 +492,10 @@ run:
         print("hello world")
     ...
 ```
+
+</Tab>
+
+</LangTabs>
 
 ### Python usage
 
@@ -539,8 +619,24 @@ params:
 
 ### Usage in initializers
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
 ```yaml
- ```yaml
+init:
+- dockerfile:
+    image: test
+    run: ["pip install package1"]
+    env: {'KEY1': 'en_US.UTF-8', 'KEY2':2}
+  ...
+```
+
+</Tab>
+
+<Tab>
+
+```yaml
 version:  1.1
 kind: component
 run:
@@ -552,6 +648,10 @@ run:
       env: {'KEY1': 'en_US.UTF-8', 'KEY2':2}
     ...
 ```
+
+</Tab>
+
+</LangTabs>
 
 ### Python usage
 
@@ -710,8 +810,26 @@ params:
 
 ### Usage in initializers
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
 ```yaml
- ```yaml
+service: {}
+init:
+- tensorboard:
+    uuids: "{{uuids}}"
+    port: "{{globals.ports[0]}}"
+    pathPrefix: "{{globals.base_url}}"
+    useNames: true
+    plugins: "tensorboard-plugin-profile"
+```
+
+</Tab>
+
+<Tab>
+
+```yaml
 version:  1.1
 kind: component
 run:
@@ -724,6 +842,10 @@ run:
       useNames: true
       plugins: "tensorboard-plugin-profile"
 ```
+
+</Tab>
+
+</LangTabs>
 
 ### Python usage
 

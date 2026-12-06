@@ -47,6 +47,57 @@ You can only use one of the possibilities for built-in handlers,
 otherwise an exception will be raised.
 It's possible to customize the container used with the default built-in handlers.
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+init:
+- artifacts:
+    dirs: ["path/on/the/default/artifacts/store"]
+- lineageRef: "281081ab11794df0867e80d6ff20f960:artifactLineageRef"
+- artifactRef: "artifactVersion"
+- artifactRef: "otherProjectName:version"
+- modelRef: "modelVersion"
+- modelRef: "otherProjectName:version"
+- connection: gcs-large-datasets
+  artifacts:
+    dirs: ["data"]
+  container:
+    resources:
+      requests:
+        memory: "256Mi"
+        cpu: "500m"
+- connection: s3-datasets
+  path: "/s3-path"
+  artifacts:
+    files: ["data1", "path/to/data2"]
+- connection: repo1
+- git:
+    revision: branch2
+  connection: repo2
+- dockerfile:
+    image: test
+    run: ["pip install package1"]
+    env: {'KEY1': 'en_US.UTF-8', 'KEY2':2}
+- file:
+    filename: script.sh
+    chmod: "+x"
+    content: |
+      echo test
+- container:
+    name: myapp-container
+    image: busybox:1.28
+    command: ['sh', '-c', 'echo custom init container']
+
+container:
+  ...
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 version:  1.1
 kind: component
@@ -81,7 +132,7 @@ run:
       run: ["pip install package1"]
       env: {'KEY1': 'en_US.UTF-8', 'KEY2':2}
   - file:
-      name: script.sh
+      filename: script.sh
       chmod: "+x"
       content: |
         echo test
@@ -94,6 +145,10 @@ run:
     ...
 ```
 
+</Tab>
+
+</LangTabs>
+
 ## Python usage
 
 Similar to the YAML example if you pass more than one handler, an exception will be raised.
@@ -101,7 +156,9 @@ It's possible to customize the container used with the default built-in handlers
 
 ```python
 from polyaxon.schemas import V1Component, V1Init, V1Job
-from polyaxon.types import V1ArtifactsType, V1DockerfileType, V1GitType
+from polyaxon.types import (
+    V1ArtifactsType, V1DockerfileType, V1FileType, V1GitType
+)
 from polyaxon import k8s
 component = V1Component(
     run=V1Job(
@@ -151,8 +208,8 @@ component = V1Component(
                 )
             ),
             V1Init(
-                dockerfile=V1FileType(
-                    name="test.sh",
+                file=V1FileType(
+                    filename="test.sh",
                     content="echo test",
                     chmod="+x",
                 )

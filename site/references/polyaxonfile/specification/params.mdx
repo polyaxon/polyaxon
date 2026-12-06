@@ -114,6 +114,27 @@ value. This applies whether the component has no IO, empty IO lists, or declared
 IO alongside extra params. Required values, defaults, types, and constraints on
 declared IO still apply.
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+params:
+  count: 3
+  message: hello
+inputs:
+  - name: count
+    type: int
+container:
+  image: busybox:1.36
+  command: [sh, '-c']
+  args: ['echo "count={{ count }} message={{ message }}"']
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 version: 1.1
 kind: operation
@@ -131,6 +152,10 @@ component:
       command: [sh, '-c']
       args: ['echo "count={{ count }} message={{ message }}"']
 ```
+
+</Tab>
+
+</LangTabs>
 
 This operation prints `count=3 message=hello`. The compiled operation keeps
 `count` in `inputs` and `message` in `contexts`; it does not create an input

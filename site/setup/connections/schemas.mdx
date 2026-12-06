@@ -26,6 +26,20 @@ params:
 
 ### Example exposing the connection as an init container with custom container
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+service: {}
+init: [{connection: "my-volume", container: {name: my-own-container, image: ...}}]
+container:
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 run:
   kind: service
@@ -33,7 +47,25 @@ run:
   container:
 ```
 
+</Tab>
+
+</LangTabs>
+
 ### Example exposing the connection inside the main container
+
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+service: {}
+connections: ["my-volume"]
+container:
+```
+
+</Tab>
+
+<Tab>
 
 ```yaml
 run:
@@ -41,6 +73,10 @@ run:
   connections: ["my-volume"]
   container:
 ```
+
+</Tab>
+
+</LangTabs>
 
 ## Schema for host path
 
@@ -75,6 +111,20 @@ params:
 
 ### Example exposing the connection as an init container with custom container
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+service: {}
+init: [{connection: "my-volume", container: {name: my-own-container, image: ...}}]
+container:
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 run:
   kind: service
@@ -82,7 +132,25 @@ run:
   container:
 ```
 
+</Tab>
+
+</LangTabs>
+
 ### Example exposing the connection inside the main container
+
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+service: {}
+connections: ["my-volume"]
+container:
+```
+
+</Tab>
+
+<Tab>
 
 ```yaml
 run:
@@ -90,6 +158,10 @@ run:
   connections: ["my-volume"]
   container:
 ```
+
+</Tab>
+
+</LangTabs>
 
 ## Schema for S3/GCS/Azure Blob
 
@@ -104,8 +176,8 @@ name: azure
 kind: wasb
 schema:
   bucket: "wasbs://logs@plxtest.blob.core.windows.net/"
- secret:
-   name: "az-secret"
+secret:
+  name: "az-secret"
 ```
 
 ### Example usage as init param
@@ -129,16 +201,46 @@ params:
 
 ### Example exposing the connection as an init container with custom container
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+service: {}
+init: [{connection: "azure", container: {name: my-own-container, image: ...}}]
+container:
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 run:
   kind: service
-  init:
-    connection: "azure"
-    container: {name: my-own-container, image: ...}}]
+  init: [{connection: "azure", container: {name: my-own-container, image: ...}}]
   container:
 ```
 
+</Tab>
+
+</LangTabs>
+
 ### Example exposing the connection inside the main container
+
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+service: {}
+connections: ["azure"]
+container:
+```
+
+</Tab>
+
+<Tab>
 
 ```yaml
 run:
@@ -146,6 +248,10 @@ run:
   connections: ["azure"]
   container:
 ```
+
+</Tab>
+
+</LangTabs>
 
 ## Schema for git connections
 

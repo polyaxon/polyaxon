@@ -92,6 +92,31 @@ if __name__ == "__main__":
 
 The custom component has a single input, it expects a run uuid, it then loads the model and copy it under the path `polyaxon-ml-serving/batch-scoring/model.joblib`.
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+name: batch-scoring
+tags: ["scoring", "job"]
+
+inputs:
+- name: uuid
+  type: str
+
+init:
+- git: {"url": "https://github.com/polyaxon/polyaxon-ml-serving"}
+- artifacts: {"files": [["{{ uuid }}/outputs/model/model.joblib", "{{ globals.artifacts_path }}/polyaxon-ml-serving/batch-scoring/model.joblib"]]}
+container:
+  image: polyaxon/polyaxon-examples:ml-serving
+  workingDir: "{{ globals.artifacts_path }}/polyaxon-ml-serving/batch-scoring"
+  command: ["python", "-u", "scoring_job.py"]
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 version: 1.1
 kind: component
@@ -112,6 +137,10 @@ run:
     workingDir: "{{ globals.artifacts_path }}/polyaxon-ml-serving/batch-scoring"
     command: ["python", "-u", "scoring_job.py"]
 ```
+
+</Tab>
+
+</LangTabs>
 
 To schedule the job with Polyaxon:
 
@@ -142,6 +171,8 @@ name: scoring-every-monday
 schedule:
   kind: cron
   cron: "0 0 * * MON"
+params:
+  uuid: {value: f8176c9463a345908ce6865c9c7894a9}
 pathRef: ./polyaxonfile.yaml
 ```
 
@@ -155,6 +186,8 @@ schedule:
   kind: interval
   frequency: 3600
   dependsOnPast: true
+params:
+  uuid: {value: f8176c9463a345908ce6865c9c7894a9}
 pathRef: ./polyaxonfile.yaml
 ```
 

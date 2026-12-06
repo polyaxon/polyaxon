@@ -36,6 +36,22 @@ does not make sense, instead the cost should be directly attached to the environ
 
 Small build node
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+cost: 0.0008
+environment:
+  nodeName: small-build-node
+resources:
+  cpu: 500m
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 cost: 0.0008
 runPatch:
@@ -45,9 +61,29 @@ runPatch:
     resources:
       requests:
         cpu: "500m"
-```  
+```
+
+</Tab>
+
+</LangTabs>
 
 Large build node
+
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+cost: 0.016
+environment:
+  nodeName: large-build-node
+resources:
+  cpu: "8"
+```
+
+</Tab>
+
+<Tab>
 
 ```yaml
 cost: 0.016
@@ -58,5 +94,9 @@ runPatch:
     resources:
       requests:
         cpu: "8"
-```  
+```
+
+</Tab>
+
+</LangTabs>  
 

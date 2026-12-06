@@ -105,6 +105,34 @@ if __name__ == '__main__':
 
 The custom component has a single input, it expects a run uuid, it then loads the model and copy it under the path `polyaxon-ml-serving/flask-serving/model.joblib`.
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+name: flask-iris-classification
+tags: ["flask", "api"]
+
+inputs:
+- name: uuid
+  type: str
+
+service:
+  ports: [5000]
+  rewritePath: true
+init:
+- git: {"url": "https://github.com/polyaxon/polyaxon-ml-serving"}
+- artifacts: {"files": [["{{ uuid }}/outputs/model/model.joblib", "{{ globals.artifacts_path }}/polyaxon-ml-serving/flask-serving/model.joblib"]]}
+container:
+  image: polyaxon/polyaxon-examples:ml-serving
+  workingDir: "{{ globals.artifacts_path }}/polyaxon-ml-serving/flask-serving"
+  command: [python, app.py]
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 version: 1.1
 kind: component
@@ -127,6 +155,10 @@ run:
     workingDir: "{{ globals.artifacts_path }}/polyaxon-ml-serving/flask-serving"
     command: [python, app.py]
 ```
+
+</Tab>
+
+</LangTabs>
 
 ## Scheduling the service
 
@@ -181,6 +213,35 @@ Please note that if you are using Polyaxon Cloud or Polyaxon EE you will need to
 
 The previous component runs the default dev server, you can also expose the app using a production wsgi server using this gunicorn component manifest:
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+name: flask-iris-classification
+tags: ["flask", "api"]
+
+inputs:
+- name: uuid
+  type: str
+
+service:
+  ports: [8000]
+  rewritePath: true
+init:
+- git: {"url": "https://github.com/polyaxon/polyaxon-ml-serving"}
+- artifacts: {"files": [["{{ uuid }}/outputs/model/model.joblib", "{{ globals.artifacts_path }}/polyaxon-ml-serving/flask-serving/model.joblib"]]}
+container:
+  image: polyaxon/polyaxon-examples:ml-serving
+  workingDir: "{{ globals.artifacts_path }}/polyaxon-ml-serving/flask-serving"
+  command: ["sh", "-c"]
+  args: ["gunicorn --preload -t 60 --bind 0.0.0.0:8000 app:app"]
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 version: 1.1
 kind: component
@@ -201,8 +262,13 @@ run:
   container:
     image: polyaxon/polyaxon-examples:ml-serving
     workingDir: "{{ globals.artifacts_path }}/polyaxon-ml-serving/flask-serving"
-    args: ["gunicorn --preload -t 60 --bind 0.0.0.0:8000 app:server"]
+    command: ["sh", "-c"]
+    args: ["gunicorn --preload -t 60 --bind 0.0.0.0:8000 app:app"]
 ```
+
+</Tab>
+
+</LangTabs>
 
 To schedule this REST API with Polyaxon:
 

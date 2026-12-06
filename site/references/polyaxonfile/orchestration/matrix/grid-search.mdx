@@ -157,6 +157,52 @@ For more details please check the
 This example will define 10 experiments based on the cartesian product
 of `lr` and `dropout` possible values.
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+matrix:
+  kind: grid
+  concurrency: 2
+  params:
+    lr:
+      kind: logspace
+      value: 0.01:0.1:5
+    dropout:
+      kind: choice
+      value: [0.2, 0.5]
+  earlyStopping:
+    - kind: metric_early_stopping
+      metric: accuracy
+      value: 0.9
+      optimization: maximize
+    - kind: metric_early_stopping
+      metric: loss
+      value: 0.05
+      optimization: minimize
+inputs:
+  - name: batch_size
+    type: int
+    value: 128
+  - name: lr
+    type: float
+  - name: dropout
+    type: float
+container:
+  image: image:latest
+  command: [python3, train.py]
+  args: [
+      "--batch-size={{ batch_size }}",
+      "--lr={{ lr }}",
+      "--dropout={{ dropout }}"
+  ]
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 version: 1.1
 kind: operation
@@ -196,3 +242,7 @@ component:
       command: [python3, train.py]
       args: ["--batch-size={{ batch_size }}", "--lr={{ lr }}", "--dropout={{ dropout }}"]
 ```
+
+</Tab>
+
+</LangTabs>

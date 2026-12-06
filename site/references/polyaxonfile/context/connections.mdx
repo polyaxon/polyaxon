@@ -16,11 +16,43 @@ All connections and their schemas, if they define one, will be available in the 
 
 Example:
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+inputs:
+- name: input1
+  type: str
+- name: input2
+  type: str
+
+init:
+- connection: connection_with_schema
+  container:
+    image: "custom-container"
+    command: ["echo"]
+    args: ["{{ init['connection_with_schema'].schemaKey }}"]
+connections: ["some_git_connection"]
+container:
+  image: "image:test"
+  command: ["command"]
+  args: [
+    "--param1={{ input1 }}",
+    "--param2={{ input2 }}",
+    "--param3={{ connections['some_git_connection'].url }}"
+  ]
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 version: 1.1
 kind: component
 inputs:
-- name: intput1
+- name: input1
   type: str
 - name: input2
   type: str
@@ -32,7 +64,7 @@ run:
     container:
       image: "custom-container"
       command: ["echo"]
-      args: ["{{ init[connection_with_schema].schemaKey }}"]
+      args: ["{{ init['connection_with_schema'].schemaKey }}"]
   connections: ["some_git_connection"]
   container:
     image: "image:test"
@@ -40,9 +72,13 @@ run:
     args: [
       "--param1={{ input1 }}",
       "--param2={{ input2 }}",
-      "--param3={{ connections[some_git_connection].url }}"
+      "--param3={{ connections['some_git_connection'].url }}"
     ]
 ```
+
+</Tab>
+
+</LangTabs>
 You can see from the example above that we defined two connections, one is used in the init container `connection_with_schema` and one is requested by the main container `some_git_connection`.
 
 In both cases, we are using the schema that those connections define. Both typed schemas and custom schemas behave the same way, and the user must know which key to request from the schema.
