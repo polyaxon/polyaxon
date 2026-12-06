@@ -86,7 +86,7 @@ component = V1Component(
                 name="sidecar1",
                 image="busybox:1.28",
                 resources=k8s.V1ResourceRequirements(
-                    requests={"memory": "256Mi", "cpu": "500m"}),
+                    requests={"memory": "128Mi", "cpu": "500m"}),
                 command=['sh', '-c', 'echo sidecar1']
             ),
             k8s.V1Container(

@@ -283,7 +283,7 @@ dag:
   - name: best_models
     dagRef: ...
     joins:
-    - query: "metrics.accuracy:>{{ min_accuracy }}, project.name:{{ tune_uuid }}, kind: job"
+    - query: "metrics.accuracy:>{{ min_accuracy }}, pipeline:{{ tune_uuid }}, kind: job"
       sort: "-metrics.accuracy"
       limit: "{{ limit }}"
       params:
@@ -341,7 +341,7 @@ run:
   - name: best_models
     dagRef: ...
     joins:
-    - query: "metrics.accuracy:>{{ min_accuracy }}, project.name:{{ tune_uuid }}, kind: job"
+    - query: "metrics.accuracy:>{{ min_accuracy }}, pipeline:{{ tune_uuid }}, kind: job"
       sort: "-metrics.accuracy"
       limit: "{{ limit }}"
       params:

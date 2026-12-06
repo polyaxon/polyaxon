@@ -229,45 +229,49 @@ The value could be coming from the [context](/docs/references/polyaxonfile/conte
 ```yaml
 params:
   current_project:
-    value: {{globals.project_name}}
+    value: "{{ globals.project_name }}"
   current_run:
-    value: {{globals.uuid}}
+    value: "{{ globals.uuid }}"
   fully_resolved_artifacts_path:
-    value: {{globals.run_artifacts_path}}
+    value: "{{ globals.run_artifacts_path }}"
   fully_resolved_artifacts_outputs_path:
-    value: {{globals.run_outputs_path}}
+    value: "{{ globals.run_outputs_path }}"
 ```
 
 Resolving values from the IO (inputs/outputs) of the reference:
 
 ```yaml
+params:
   specific_input:
-    value: {{inputs.input_name}}
+    ref: ...  # ops.<name>, runs.<uuid> or dag
+    value: "{{ inputs.input_name }}"
   specific_outputs:
-    value: {{outputs.output_name}}
+    ref: ...
+    value: "{{ outputs.output_name }}"
   all_inputs_dict:
-    value: {{inputs}}
+    ref: ...
+    value: "{{ inputs }}"
   all_outputs_dict:
-    value: {{outputs}}
-  specific_input:
-    value: {{inputs.input_name}}
-  specific_outputs:
-    value: {{outputs.output_name}}
+    ref: ...
+    value: "{{ outputs }}"
 ```
 
 Resolving paths from the artifacts and lineages of the reference:
 
 ```yaml
+params:
   run_artifacts_subpath_without_context:
-    value: {{artifacts}}
+    ref: ...  # ops.<name>, runs.<uuid> or dag
+    value: "{{ artifacts }}"
   run_artifacts_outputs_subpath_without_context:
-    value: {{artifacts.outputs}}
+    ref: ...
+    value: "{{ artifacts.outputs }}"
   run_path_of_lineage:
-    value: {{artifacts.lineage_name}}
+    ref: ...
+    value: "{{ artifacts.lineage_name }}"
   run_tensorboard_path_from_lineage:
-    value: {{artifacts.tensorboard}}
-  run_tensorboard_path_from_lineage:
-    value: {{artifacts.tensorboard}}
+    ref: ...
+    value: "{{ artifacts.tensorboard }}"
 ```
 
 Resolving artifacts manually from the reference based on the

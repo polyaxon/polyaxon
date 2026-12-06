@@ -53,7 +53,7 @@ dag:
     - name: job1
       dagRef: job-template
       params:
-        input-bucket: s3://bucket-with-data
+        input_bucket: s3://bucket-with-data
     - name: deep-wide-experiment
       hubRef: deep-wide-model
       dependencies: [job1]
@@ -62,7 +62,7 @@ dag:
   components:
     - name: job-template
       inputs:
-        - name: input-bucket
+        - name: input_bucket
           type: s3
       environment:
         nodeSelector: {polyaxon: experiments}
@@ -70,7 +70,7 @@ dag:
       container:
         image: data-processing-image
         command: [run.sh]
-        args: ["--input-bucket"]
+        args: ["--input-bucket={{ input_bucket }}"]
 ```
 
 </Tab>
@@ -87,7 +87,7 @@ run:
     - name: job1
       dagRef: job-template
       params:
-        input-bucket: s3://bucket-with-data
+        input_bucket: s3://bucket-with-data
     - name: deep-wide-experiment
       hubRef: deep-wide-model
       dependencies: [job1]
@@ -96,7 +96,7 @@ run:
   components:
     - name: job-template
       inputs:
-        - name: input-bucket
+        - name: input_bucket
           type: s3
       run:
         kind: job
@@ -106,7 +106,7 @@ run:
         container:
           image: data-processing-image
           command: [run.sh]
-          args: ["--input-bucket"]
+          args: ["--input-bucket={{ input_bucket }}"]
 ```
 
 </Tab>
