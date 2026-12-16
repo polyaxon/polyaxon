@@ -1,0 +1,11 @@
+{
+  "title": "Functions",
+  "pages": [
+    "overview",
+    "running-functions",
+    "shipping-code",
+    "passing-results",
+    "orchestration",
+    "tracking"
+  ]
+}

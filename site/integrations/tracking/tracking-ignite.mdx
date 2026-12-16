@@ -126,6 +126,18 @@ plx_logger.attach_opt_params_handler(
 )
 ```
 
+## Inside `@op` functions
+
+In an [`@op` function](/docs/functions/tracking/), tracking is already started for the function's run.
+Pass that run to the logger, which otherwise creates a second tracking instance for it:
+
+```python
+from polyaxon import tracking
+from polyaxon.tracking.contrib.ignite import PolyaxonLogger
+
+plx_logger = PolyaxonLogger(run=tracking.get_or_create_run())
+```
+
 ## More info
 
 For a complete reference on how to use Ignite's PolyaxonLogger, please visit

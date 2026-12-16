@@ -101,6 +101,18 @@ callback = PolyaxonCallback()
 callback.experiment.log_...
 ```
 
+## Inside `@op` functions
+
+In an [`@op` function](/docs/functions/tracking/), tracking is already started for the function's run, and the callback starts a second tracking instance for it.
+Pass `collect_resources=False` so the pod's resources aren't collected twice:
+
+```python
+trainer = pl.Trainer(
+    max_epochs=2,
+    logger=PolyaxonCallback(collect_resources=False),
+)
+```
+
 ## Example
 
 In this example we will go through the process of logging a PyTorch-Lightning model using Polyaxon's callback.

@@ -143,6 +143,10 @@ that limit. Ignored links are excluded from the report. There is no prompt.
 Use `resolve-all` only when you intend to include files outside the source directory.
 Ignore rules still apply, including to internal targets when resolving links.
 
+`polyaxon run` and `polyaxon ops upload` take the mode with `--symlink-mode`. A polyaxonfile can set it with
+[`symlinkMode`](/docs/references/polyaxonfile/specification/operation/#symlinkmode), which `polyaxon run` uses for
+`-u` and the mounts unless `--symlink-mode` is given.
+
 If an existing directory has no selected files after filtering, the command reports
 that the upload was skipped and exits successfully without sending an archive.
 With `--sync-failure`, it instead marks the run failed with reason `UploadEmpty` and

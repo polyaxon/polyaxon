@@ -1,0 +1,63 @@
+---
+title: "Functions"
+sidebarTitle: "Overview"
+description: "Run Python functions as Polyaxon jobs with @op: call them like functions, get their values back, and compose them from Python."
+label: "Beta · v2.23+"
+---
+
+# Functions
+
+Functions run Python code as Polyaxon jobs without writing a Polyaxonfile.
+Decorate a module-level function with `@op`, call `.remote()`, and get its return value back once the job finishes:
+
+```python
+from polyaxon.functions import op
+
+
+@op(image="polyaxon/polyaxon-quick-start", upload=True)
+def add(a: int, b: int = 1) -> int:
+    return a + b
+
+
+if __name__ == "__main__":
+    print(add.remote(2, b=3))  # 5, computed in a job
+```
+
+Start with the [Functions Quick Start](/docs/quick-start/functions/), which continues from the main quick start.
+
+## How it works
+
+- **Decorating** builds a [component](/docs/references/polyaxonfile/specification/component/) from the function: each parameter becomes an input, the return hint becomes the `result` output, and the container runs `polyaxon fn worker`.
+- **Calling** `.remote()` or `.submit()` validates the arguments, binds them to the component as an operation, creates a run, and uploads its `mount` folders.
+  `.remote()` waits for the run and returns its value; `.submit()` returns an `Invocation` without waiting.
+- **In the job**, the worker imports the function's module, calls the function with the run's inputs, and publishes the return value as the run's `result` output.
+
+The run is an ordinary Polyaxon run: it shows in the UI with its inputs, outputs, logs and resources, and you can stop, restart, copy or cache it like any job.
+Calling the function directly, as `add(2, b=3)`, is still a plain local call.
+
+## When to use functions
+
+Functions work well when you need a result to decide what to run next. For example, you can submit several training jobs in a loop, compare their validation scores in Python, then evaluate the best model on a test dataset.
+
+Each remote call starts a container. If you're processing thousands of small files, you could spend more time starting jobs than processing data. Send a batch of files to each job.
+
+Use a [Polyaxonfile](/docs/references/polyaxonfile/overview/) for workloads that aren't Python functions, for services, schedules and hyperparameter searches, and for pipelines you want to define and review as YAML.
+
+If you already have a YAML pipeline, you can [reference a Python function with `pathRef`](/docs/functions/running-functions/#from-a-polyaxonfile) or export its component to YAML. Later steps in the DAG can read its return value with `{{ ops.<name>.outputs.result }}`.
+
+## Requirements
+
+- The image needs a `polyaxon` package that provides `polyaxon fn worker`; with an older package, the run fails with `No such command 'fn'`.
+  The `polyaxon/polyaxon-quick-start` image used in these guides has it.
+- The image needs the function's code, unless you upload it with `upload=True` or `mount`: see [Shipping code](/docs/functions/shipping-code/).
+- The `auth` plugin must stay on, which is the default: the worker reads the run's inputs with the run's token.
+
+## In this section
+
+- [Running functions](/docs/functions/running-functions/): local and remote calls, waiting, attaching to a run, the CLI and YAML.
+- [Shipping code](/docs/functions/shipping-code/): getting the function's code and data into the job.
+- [Passing results](/docs/functions/passing-results/): feeding one run's value into another.
+- [Orchestrating functions](/docs/functions/orchestration/): functions that call other functions.
+- [Tracking](/docs/functions/tracking/): metrics, resources and integrations inside a function.
+
+For exact behavior, see the reference for [op](/docs/references/functions/op/), [Operation](/docs/references/functions/operation/), [Invocation](/docs/references/functions/invocation/) and [Errors](/docs/references/functions/errors/).

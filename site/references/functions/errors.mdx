@@ -1,0 +1,48 @@
+---
+title: "Functions: Errors"
+sidebarTitle: "Errors"
+description: "The exceptions functions raise, what each one means, and how to handle a remote failure."
+label: "Beta · v2.23+"
+---
+
+All of these are importable from `polyaxon.functions` and subclass `PolyaxonException`.
+
+| Error | Raised when | Attributes |
+|---|---|---|
+| `DefinitionError` | the function or its fields can't become a component, or a remote call runs while the worker imports the module | |
+| `ArgumentError` | arguments don't bind to the function or fail validation | `param`, when one argument is at fault |
+| `OfflineError` | a remote call in offline or NO_OP mode; nothing runs locally instead | |
+| `SourceError` | the code didn't reach the run: an empty or failed upload, or a call to a function with `mount` from a DAG, matrix or schedule operation | `run_uuid`, `None` when no run was created |
+| `InvocationError` | base class: a submitted run didn't produce a result | `run_uuid`, `status` |
+| `WaitTimeout` | the caller stopped waiting; the run keeps going | |
+| `PipelineError` | the pipeline that remote calls join failed: it didn't start, the first local call failed or was stopped, or the end of a local call's run couldn't be recorded; see [From a local call](/docs/references/functions/operation/#from-a-local-call) | |
+| `InvocationFailed` | the run failed | `remote_type` |
+| `InvocationStopped` | the run was stopped | |
+| `InvocationSkipped` | the run was skipped | |
+
+`WaitTimeout`, `PipelineError`, `InvocationFailed`, `InvocationStopped` and `InvocationSkipped` subclass `InvocationError`.
+
+## Remote failures
+
+A failed run keeps only the type name of the exception its function raised, not the exception itself, so `except ValueError` around `.remote()` never matches.
+Check `remote_type` instead:
+
+```python
+from polyaxon.functions import InvocationFailed
+
+try:
+    train.remote("s3://missing")
+except InvocationFailed as e:
+    if e.remote_type != "FileNotFoundError":
+        raise
+    ...  # handle the missing data
+```
+
+The message ends with the exception's `Type: message`, and the traceback is in the run's logs.
+
+`remote_type` is `None` when the function didn't raise: the platform ended the run, for example on a timeout, or its code never arrived.
+
+### SerializationError
+
+The worker raises `SerializationError` when the function's return value can't be published: it isn't JSON, it's over 1 MiB as JSON, or it doesn't fit the declared `result` type.
+It happens in the job, so the caller sees it as `InvocationFailed` with `remote_type == "SerializationError"`; it isn't importable from `polyaxon.functions`.

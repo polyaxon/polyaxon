@@ -1,0 +1,50 @@
+---
+title: "Passing results"
+description: "Pass a result to another job and trace it back to the run that produced it."
+label: "Beta · v2.23+"
+---
+
+The examples on this page add `double` to the `jobs.py` from [Running functions](/docs/functions/running-functions/):
+
+```python
+@op(image=IMAGE, upload=True)
+def double(x: int) -> int:
+    return 2 * x
+```
+
+## Pass an Invocation
+
+Pass the `Invocation` that `.submit()` returns as an argument, and the next run receives that run's value:
+
+```python
+from jobs import add, double
+
+added = add.submit(2, b=3)
+print(double.remote(added))  # 10
+```
+
+What happens:
+
+1. The call waits for the `add` run to finish, and raises its failure if it didn't succeed.
+2. It validates the value against `double`'s `x`, as it validates any argument.
+3. It submits `double` with a param that references the `add` run's `result`: the platform fills it from that run and links the two runs with a `run` edge, which the UI shows.
+
+Falsy values such as `0`, `""` and `[]`, and `None`, pass through like any other value.
+
+## Pass a plain value
+
+Now try the same calculation with `add.remote()`.
+
+```python
+total = add.remote(2, b=3)
+print(double.remote(total))  # 10, no edge to the `add` run
+```
+
+Both examples print `10`. In the second one, `double` receives the number `5` just as if you'd called `double.remote(5)`. There's no link back to `add` in the graph.
+
+## Large data
+
+Arguments and return values are stored inline with the runs: the arguments of a call together, and a return value, are each limited to 1 MiB as JSON.
+For anything bigger, save the data as an artifact or to a shared store, and pass its path.
+
+See [Invocations as arguments](/docs/references/functions/operation/#invocations-as-arguments) for the exact rules.

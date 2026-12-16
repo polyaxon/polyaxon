@@ -54,4 +54,7 @@ if __name__ == "__main__":
     tracking.log_artifact_ref(path=asset_path, kind=V1ArtifactKind.CSV, name="my-csv")
 ```
 
+Inside a [function](/docs/functions/overview/), tracking is already started for the function's run, so skip `tracking.init()`.
+See [Tracking inside functions](/docs/functions/tracking/).
+
 For general context resolution rules, see [instantiation](/docs/references/python-library/instantiation/).

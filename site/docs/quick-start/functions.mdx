@@ -1,0 +1,133 @@
+---
+title: "Quick Start: Functions"
+sidebarTitle: "Functions"
+description: "Turn a Python function into a Polyaxon job: call it locally, run it remotely, collect its result, and call it from another function."
+label: "Beta · v2.23+"
+---
+
+This page continues from [Create a project](/docs/quick-start/create-project/).
+Run its commands from the `polyaxon-basics` folder, which is linked to the `quick-start` project.
+
+You'll run the same Python function twice, first on your machine and then as a Polyaxon job.
+
+## Define a function
+
+Create a folder for the function's code:
+
+```bash
+mkdir functions
+```
+
+Save this as `functions/jobs.py`:
+
+```python
+from polyaxon.functions import op
+
+IMAGE = "polyaxon/polyaxon-quick-start"
+
+
+@op(image=IMAGE, mount=["./functions:code"])
+def add(a: int, b: int = 1) -> int:
+    return a + b
+
+
+if __name__ == "__main__":
+    print(add(2, b=3))
+```
+
+- `image` is the job's image; it has the `polyaxon` package the job needs.
+- `mount` uploads `functions/` with each remote call, as the job's code.
+- The type hints become the job's inputs and output.
+
+## Run it locally
+
+```bash
+python functions/jobs.py
+```
+
+It prints `5`.
+Calling `add(...)` directly runs it on your machine: nothing is submitted.
+Polyaxon records the call as an `add` run, with its inputs and result.
+
+## Run it remotely
+
+Replace the last line with a remote call:
+
+```python
+if __name__ == "__main__":
+    print(add.remote(2, b=3))
+```
+
+```bash
+python functions/jobs.py
+```
+
+You'll see an upload progress bar. The script waits for the job to finish, then prints `5` again.
+
+Open the `quick-start` project in the dashboard and select the new `add` run. Look for `a = 2` and `b = 3` under inputs and `result = 5` under outputs.
+
+## Submit and collect the result later
+
+To get the run ID as soon as the upload finishes, use `.submit()`. It returns an `Invocation` that you can use to check on the job later.
+
+Replace the `if __name__ == "__main__":` block in `functions/jobs.py` with the following code.
+
+```python
+if __name__ == "__main__":
+    invocation = add.submit(10)
+    print("run:", invocation.uuid)
+    print("result:", invocation.result())
+```
+
+```bash
+python functions/jobs.py
+```
+
+After the upload progress bar, it prints the run's UUID, then `result: 11` once the run finishes.
+Your script can do other work between `submit()` and `result()`, and another process can collect the same run with `add.attach("<run-uuid>").result()`.
+
+## Submit three jobs from one function
+
+The next function, `total`, submits all three `add` jobs before it waits for the first result. That lets the jobs run in parallel if there's room in the queue.
+
+Add `total` to `functions/jobs.py`, above the `if __name__` block:
+
+```python
+@op(image=IMAGE, mount=["./functions:code"])
+def total(n: int) -> int:
+    invocations = [add.submit(i) for i in range(n)]
+    return sum(invocation.result() for invocation in invocations)
+```
+
+Replace the `if __name__` block so the script calls `total`.
+
+```python
+if __name__ == "__main__":
+    print(total.remote(3))
+```
+
+```bash
+python functions/jobs.py
+```
+
+It prints `6`, the sum of `add(0)`, `add(1)` and `add(2)`.
+Open the `total` pipeline in the dashboard to see the parent job and the three `add` jobs together.
+
+## Inspect the runs
+
+The function's runs are ordinary Polyaxon runs:
+
+```bash
+polyaxon ops ls
+polyaxon ops get -uid <run-uuid>
+polyaxon ops dashboard -uid <run-uuid>
+```
+
+For the run from the submit step, `ops get` shows its inputs, `a: 10` and `b: 1`, and its `result` output, `11`.
+`ops dashboard` opens the run in the UI, with its logs and resources.
+
+## Next steps
+
+- [Functions](/docs/functions/overview/): how functions work, and when to use them instead of Polyaxonfiles.
+- [Orchestrating functions](/docs/functions/orchestration/): functions that call other functions.
+- [Tracking inside functions](/docs/functions/tracking/): log metrics from a function.

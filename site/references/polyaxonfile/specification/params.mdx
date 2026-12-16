@@ -58,7 +58,7 @@ params:
 
 ### Full-form syntax
 
-The full-form syntax is required when using advanced features like `ref`, `toInit`, `toEnv`, `connection`, or `contextOnly`:
+The full-form syntax is required when using advanced features like `ref`, `toInit`, `toEnv`, `connection`, `contextOnly`, or `verbatim`:
 
 ```yaml
 params:
@@ -380,3 +380,24 @@ param1:
   toEnv: ENV_VAR_NAME_TO_USE
   value: "some value"
 ```
+
+### verbatim
+
+> **N.B**: Requires Polyaxon CLI and Polyaxon CE/EE version `>= 2.23`; older agents run it.
+
+If true, the value is passed as written: Polyaxon still validates it against the input's type,
+but neither renders its templates nor evaluates its text, so `"123"` stays a string
+and `{{ name }}` reaches the run as written.
+
+```yaml
+greeting:
+  value: "Hello {{ name }}"
+  verbatim: true
+```
+
+A CLI `-P` override replaces the value and clears the mark, so the override renders.
+Python functions submitted with `.remote()` mark their arguments.
+
+The mark protects the value, not the fields it is pasted into: a field that renders `{{ greeting }}`
+in several passes, such as `environment.labels`, also renders the value's own templates.
+Container `command` and `args` render once.

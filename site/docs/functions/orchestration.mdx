@@ -1,0 +1,143 @@
+---
+title: "Orchestrating functions"
+description: "Call functions from a running function, in a job or on your machine: sequential steps, fan-out, failure handling, and the pipeline that groups the runs."
+label: "Beta · v2.23+"
+---
+
+A function can call other functions with `.remote()` and `.submit()` while it runs, in a Polyaxon job or [on your machine](#from-your-machine).
+Each call creates a child run, and the calling run anchors a pipeline that groups them: the orchestration logic is your Python code.
+
+The examples on this page extend the `jobs.py` from [Running functions](/docs/functions/running-functions/).
+Every function sets `upload=True`, so the children find the uploaded code too.
+
+## Sequential steps
+
+```python
+@op(image=IMAGE, upload=True)
+def pipeline(x: int) -> dict:
+    added = add.remote(x, b=1)
+    return {"added": added, "doubled": double.remote(added)}
+```
+
+`pipeline.remote(3)` returns `{"added": 4, "doubled": 8}`.
+
+In the graph, both arrows start at `pipeline`. These are `call` edges. Even though `double` uses the result of `add`, it was `pipeline` that called both functions.
+
+Polyaxon creates the pipeline on the first nested call and names it after the outermost job. That job is the pipeline's **anchor**. Any jobs the children start join the same pipeline.
+
+## Fan out
+
+Children run as separate jobs, so the calls you submit run at the same time:
+
+```python
+@op(image=IMAGE, upload=True)
+def square(x: int) -> int:
+    return x * x
+
+
+@op(image=IMAGE, upload=True)
+def fan_out(n: int) -> int:
+    calls = [square.submit(x) for x in range(n)]
+    return sum(call.result() for call in calls)
+```
+
+`fan_out.remote(4)` returns 14, from four `square` runs.
+Calling `.remote()` from a thread pool works too, but on your machine Ctrl-C then waits for the pool: leaving its `with` block waits for every call it runs.
+
+Collect the results you need before the anchor returns. Once it finishes, Polyaxon stops any jobs still running in the pipeline.
+
+## Handle failures
+
+If a child job fails, `.remote()` raises `InvocationFailed`. If you used `.submit()`, you get the exception when you call `.result()`. You can catch it and return a fallback value.
+
+```python
+from polyaxon.functions import InvocationFailed
+
+
+@op(image=IMAGE, upload=True)
+def fail(message: str) -> int:
+    raise ValueError(message)
+
+
+@op(image=IMAGE, upload=True)
+def tolerant() -> str:
+    try:
+        fail.remote("child failed")
+    except InvocationFailed as e:
+        return "recovered from {}".format(e.remote_type)
+```
+
+The child run still shows up as failed. Because `tolerant` catches the exception and returns `"recovered from ValueError"`, the parent job and its pipeline succeed.
+
+Without the `except` block, the exception reaches the parent job and the pipeline fails. The parent's error message includes the original `ValueError`.
+
+## Stop and retry
+
+- Stopping the pipeline stops the caller and its children.
+- A retried caller, with `termination={"maxRetries": ...}`, runs its code again in the same pipeline: each call creates a new child, and children from the failed attempt aren't reused.
+
+## From your machine
+
+Call the function directly, without `.remote()`. Its Python runs on your machine, and its remote calls run as jobs:
+
+```python
+from jobs import fan_out
+
+print(fan_out(4))  # 14
+```
+
+Your call is a run named `fan_out`, created when the call starts. The first remote call creates a pipeline anchored on it.
+It waits until the pipeline runs, so it takes a few seconds longer than the others.
+The four `square` runs join that pipeline with `call` edges from `fan_out`, as they would if `fan_out` ran in a job.
+
+- The run follows your call. When `fan_out` returns, the run succeeds, and Polyaxon stops any runs still going in the pipeline.
+- If `fan_out` raises or you press Ctrl-C, the run fails or stops right away, and so do the pipeline's unfinished runs.
+- Remote calls from threads, and from functions that `fan_out` calls directly, join the same pipeline.
+- A call that makes no remote calls is just that run, with no pipeline.
+- If the process is killed, the run and its pipeline keep running until you stop the run.
+
+`fan_out`'s folder is uploaded once, to the pipeline, and every run in it copies its code from there: see [Mounts and nested calls](/docs/functions/shipping-code/#mounts-and-nested-calls).
+
+### Several calls at once
+
+The functions you call directly in one Python process share one pipeline while any of them runs.
+With two calls in parallel, as in `pool.map(fan_out, [2, 3])` from threads, the call that starts first owns the pipeline: its name, settings, code and status.
+If that call fails, the other call's runs stop too.
+
+To decide who owns the pipeline, make the parallel calls from one function:
+
+```python
+from concurrent.futures import ThreadPoolExecutor
+
+
+@op(image=IMAGE, upload=True)
+def fan_out_twice() -> list:
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        return list(pool.map(fan_out, [2, 3]))
+```
+
+Calling `fan_out_twice()` returns `[1, 5]`, and its outcome is the pipeline's.
+Ctrl-C stops the pipeline only once both `fan_out` calls return.
+
+## Queue and concurrency
+
+`pipeline=` sets the queue and the concurrency of the pipeline a function's call creates, in a job or on your machine:
+
+```python
+@op(image=IMAGE, upload=True, pipeline={"queue": "agent/gpu", "concurrency": 2})
+def fan_out(n: int) -> int:
+    ...
+```
+
+- Runs in the pipeline that don't set their own `queue` go to the pipeline's queue.
+- At most `concurrency` of its runs run at once, not counting the caller. A run waiting on its own nested call keeps its slot, so a chain of nested calls deeper than `concurrency` never finishes.
+- The pipeline itself counts as a run in its queue, and against your plan's concurrency. A job that calls `.remote()` takes one slot and its pipeline another: in a queue with a concurrency of 2, the job's child never starts. A call from your machine takes one, its pipeline's.
+
+Only the function that creates the pipeline sets them: the outermost job, or the first function you call on your machine.
+
+## Calls from DAG, matrix and schedule operations
+
+Code running in an operation of a regular DAG, a matrix or a schedule can call functions too, but each call creates a standalone run, outside any pipeline.
+A function with `upload=True` or `mount` can't be called there, because the upload can't reach its run: put its code in the image.
+
+See [Operation: inside a job](/docs/references/functions/operation/#inside-a-job) for the exact rules.

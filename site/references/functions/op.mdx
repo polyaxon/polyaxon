@@ -1,0 +1,166 @@
+---
+title: "Functions: op"
+sidebarTitle: "op"
+description: "The @op decorator and the Op object: accepted fields, type mapping, the result output, and how a function becomes a component."
+label: "Beta · v2.23+"
+---
+
+`op` turns a module-level Python function into an `Op`: a callable that still runs the function locally, and that can submit it as a Polyaxon job.
+For a walkthrough, see the [Functions guides](/docs/functions/overview/).
+
+## op
+
+```python
+polyaxon.functions.op(fn=None, /, **fields)
+```
+
+Use it as `@op` or `@op(**fields)`.
+`fields` are [component](/docs/references/polyaxonfile/specification/component/) fields in snake_case, as plain values or models, plus `image` and `upload`:
+
+| Field | Notes |
+|---|---|
+| `name` | defaults to the function's name |
+| `description`, `tags` | |
+| `image` | the container image; can't be combined with `container.image` |
+| `container` | a container spec for everything but `command`, `args`, and `workingDir` when there's a mount without `build` |
+| `env`, `resources` | the [container shortcuts](/docs/references/polyaxonfile/specification/component/) |
+| `environment`, `connections`, `volumes`, `sidecars`, `init` | |
+| `upload` | see [upload](#upload) |
+| `mount`, `symlink_mode` | see [mount](#mount) |
+| `build`, `queue`, `namespace`, `presets`, `cache`, `termination`, `plugins`, `hooks` | |
+| `pipeline` | not a component field: see [pipeline](#pipeline) |
+
+`op` builds the component when the module is imported, so a definition error raises at import.
+
+### Fields @op sets itself
+
+Passing any of these raises `DefinitionError`:
+`kind`, `run`, `dag`, `inputs`, `outputs`, `cmd`, `params`, `run_patch`, `component`, `hub_ref`, `dag_ref`, `url_ref`, `path_ref`.
+
+The job's container runs `polyaxon fn worker --ref <ref>`, so `container.command` and `container.args` raise too, and so does `container.workingDir` when there's a mount without `build`.
+
+### Not supported yet
+
+These raise `DefinitionError`:
+
+- `schedule` and `matrix`
+- `ports`, `service`, `plugins.sandbox` and `plugins.ssh`, which make a service
+- a class, an `async def` function, a generator
+- a nested function, a lambda, a method
+- `*args`, `**kwargs` and positional-only parameters
+- a function defined in a notebook cell or a REPL
+- a parameter named `result`, the output's name
+
+### upload
+
+`upload=True` uploads the folder where you start Python, as `polyaxon run -u` does: it puts the mount `".:uploads"` before any other in `mount`, so the [mount](#mount) rules apply to it.
+The job starts in `uploads/` under the run's artifacts.
+A value that isn't a bool raises `DefinitionError`.
+
+### mount
+
+`mount` takes a list, with the same entries as [`mount`](/docs/references/polyaxonfile/specification/mount/) in a Polyaxonfile: strings such as `"./src:code"`, dicts or `V1Mount` models.
+
+- The first mount is the code root.
+  Its source must be a folder, and the function's module must be importable from it, or `op` raises `DefinitionError`.
+- `symlink_mode` sets how the upload treats symlinks, as [`symlinkMode`](/docs/references/polyaxonfile/specification/component/#symlinkmode) does in a Polyaxonfile: `skip`, the default, leaves them out.
+  A module or script under a link the mode leaves out raises `DefinitionError`.
+- Without `build`, the job's working directory is the code root's destination under the run's artifacts, or the artifacts root for a mount without destination.
+- Other mounts are data.
+- Without `build`, `mount` needs `plugins.collectArtifacts` and `plugins.autoResume`: turning either off raises `DefinitionError`.
+- With `build`, the mounts are uploaded to the builder, as `polyaxon run` does, and the job runs in the built image: `op` sets no `container.workingDir`.
+  In a pipeline, a call with `build` and `mount` raises `SourceError`.
+
+[`Operation.submit()`](/docs/references/functions/operation/#submit) uploads the mounts.
+In a pipeline, a run copies its mounts from the pipeline's upload instead: see [Mounts and nested calls](/docs/functions/shipping-code/#mounts-and-nested-calls).
+
+### pipeline
+
+`pipeline` sets up the pipeline that the function's call creates. It takes a dict:
+
+| Key | Value |
+|---|---|
+| `queue` | a string: the queue of the pipeline's runs that don't set their own |
+| `concurrency` | a positive int: how many of its runs run at once, not counting the caller |
+
+Another key, or a value of another type, raises `DefinitionError` at import.
+The settings apply when the function creates the pipeline: when it runs as the outermost job, or when it's the first function called locally in the process.
+Otherwise they're ignored, and the runs join the pipeline that already exists.
+
+## Types
+
+Each parameter becomes an input of the same name, and the return hint becomes the `result` output.
+
+| Annotation | IO type | Notes |
+|---|---|---|
+| `str`, `int`, `float`, `bool` | same | |
+| `dict`, `dict[str, X]` | `dict` | keys must be `str` |
+| `list`, `list[X]`, `tuple`, `tuple[...]` | `list` | tuples come back as lists |
+| `Optional[X]`, `X \| None` | the type of `X` | optional |
+| `Any`, no hint | `any` | optional: any JSON value, `None` included |
+| `Literal[...]` | the values' type | validated against the values, which must all be one `str`, `int`, `float` or `bool` type |
+| another `Union` | `any` | optional only if it includes `None` |
+| `datetime`, `date`, `bytes`, `Annotated`, anything else | | `DefinitionError` |
+
+The type arguments of `dict`, `list` and `tuple` are checked with the same rules.
+
+A parameter with a default is an optional input whose value is the default.
+The default must be JSON, and a run that omits the argument gets it as written.
+
+### None and omitted arguments
+
+- Passing `None` to a parameter whose default isn't `None` raises `ArgumentError`: the platform reads `None` as "use the default".
+- `bind()`, `remote()` and `submit()` reject an omitted argument that has no default, as a Python call does.
+- A run started from the CLI or YAML follows the component instead: an omitted `Optional`, `Any` or unannotated argument without a default reaches the function as `None`.
+
+Use `data: Optional[str] = None` for an argument every entry point can omit, and `data: str` for one that must hold a value.
+
+## The result output
+
+The return hint becomes `result`, an optional output; `-> None` or no hint makes it `any`.
+After the function returns, the worker:
+
+1. Checks that the value is JSON and at most 1 MiB as JSON, or fails the run with `SerializationError`.
+2. Checks the value against the run's declared `result` output with the platform's input validation, without coercion: `"5"` passes for `int`, and `None` passes for any type.
+   A value that doesn't fit fails the run with `SerializationError`, whose message names the expected and the actual type, never the value.
+3. Publishes it as the run's `result` output.
+
+Metrics the function logs appear in the outputs next to `result`; a metric named `result` replaces the return value.
+
+## The worker
+
+The job's container imports the function's module and calls the function with the run's inputs.
+
+- A remote call made while the worker imports the module raises `DefinitionError` instead of submitting a run: put top-level calls under `if __name__ == "__main__":`.
+- The worker re-runs every decorator in the module, so values a decorator reads at import, such as an environment variable for `image`, must be set in the job too.
+- The `auth` plugin must stay on: without it the worker can't read the run's inputs, and the run fails.
+
+## Op
+
+```python
+class polyaxon.functions.Op
+```
+
+What `@op` returns.
+
+| Member | Description |
+|---|---|
+| `Op(*args, **kwargs)` | calls the function locally, as a run; its remote calls join a pipeline, see [From a local call](/docs/references/functions/operation/#from-a-local-call) |
+| `pipeline` | a copy of the `pipeline` settings |
+| `fn` | the decorated function |
+| `ref` | what the worker loads: `module:name`, or `path/to/script.py:name` for a script, relative to the code root or the working directory |
+| `component` | a copy of the function's `V1Component` |
+| `bind(*args, **kwargs)` | validates the arguments and returns an [`Operation`](/docs/references/functions/operation/); submits nothing |
+| `remote(*args, **kwargs)` | `bind(*args, **kwargs).remote()`: submits, waits, and returns the value |
+| `submit(*args, **kwargs)` | `bind(*args, **kwargs).submit()`: returns an [`Invocation`](/docs/references/functions/invocation/) |
+| `attach(run_uuid)` | the `Invocation` of an existing run; never resubmits |
+
+`remote()`, `submit()` and `bind()` take exactly the function's arguments: the SDK adds no keyword of its own.
+
+## Python files in the CLI and YAML
+
+`polyaxon run -f file.py[:name]` and [`pathRef: file.py[:name]`](/docs/references/polyaxonfile/specification/operation/#pathref) import the file the way the worker does, so a top-level remote call raises instead of submitting.
+
+- Without a name, the CLI reads `main`, or else the only `@op` the file defines; with several, it asks for `file.py:name`.
+- An `@op` runs as its component, and a bound `Operation` as its operation.
+- A component, an operation or a mapping is read as in a Polyaxonfile.

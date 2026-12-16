@@ -1,0 +1,126 @@
+---
+title: "Functions: Operation"
+sidebarTitle: "Operation"
+description: "Bound function calls: argument validation, data edges between runs, size limits, and how a call is submitted."
+label: "Beta · v2.23+"
+---
+
+An `Operation` is a function call with validated arguments.
+[`Op.bind()`](/docs/references/functions/op/#op) returns one, and `Op.remote()` and `Op.submit()` create one before submitting it.
+
+## Operation
+
+```python
+class polyaxon.functions.Operation
+```
+
+| Member | Description |
+|---|---|
+| `operation` | a copy of the `V1Operation`: the function's component with the arguments as `params` |
+| `submit()` | creates the run and returns an [`Invocation`](/docs/references/functions/invocation/) |
+| `remote(wait_timeout=None)` | `submit().result(timeout=wait_timeout)` |
+
+Nothing is submitted until `submit()` or `remote()` is called.
+`operation.to_yaml()` prints the operation as YAML.
+
+## Arguments
+
+`bind(*args, **kwargs)` checks the arguments in this order, and raises `ArgumentError` on the first failure; `param` names the argument when there's one to name:
+
+1. They must bind to the function's signature, as a Python call does; missing arguments get their defaults.
+2. `None` is refused for a parameter whose default isn't `None`.
+3. Each value is validated against its input, as the platform validates any input.
+   Validation can convert a value: `"false"` becomes `False` for a `bool`, and `3` becomes `"3"` for a `str`; `"003"` stays `"003"` for a `str`.
+4. Each value must be JSON.
+5. Together, the values must fit in 1 MiB as JSON.
+
+Each value is stored as a `verbatim` param, so the platform doesn't render or transform it later: `"{{ globals.uuid }}"` reaches the function as that text.
+
+### Invocations as arguments
+
+An [`Invocation`](/docs/references/functions/invocation/) argument passes that run's `result`:
+
+- `bind` waits for the run, and raises its failure unless it succeeded.
+- The value is validated like any other argument.
+- The param references the run's `result` output, so the platform fills it from that run and links the two runs with a `run` edge.
+
+## submit()
+
+`submit()` raises before creating a run:
+
+- `DefinitionError` while the worker imports the function's module.
+- `OfflineError` in offline or NO_OP mode.
+
+### Outside a job
+
+The run is created in the project of the current context: the CLI configuration, a local `.polyaxon` folder or the environment.
+
+With `mount`, `submit()`:
+
+1. Creates the run, pending an upload.
+2. Uploads each mount, as `polyaxon ops upload` does.
+3. Approves the run.
+
+`submit()` returns once the run is created and approved.
+If an upload is empty or fails, the run is marked failed and never starts, and `submit()` raises `SourceError` with the run's `run_uuid`.
+
+### Inside a job
+
+Calls made while a function runs create runs in the job's own project.
+
+- In a job outside any pipeline, the first call creates a pipeline anchored on that job.
+  Each call creates a child in it, with a `call` edge from the caller, and calls made by the children join the same pipeline.
+  Children of a function with `mount` run from the anchor's upload.
+- In an operation of a regular DAG, matrix or schedule, calls create standalone runs.
+  Calling a function with `mount` there raises `SourceError` with no `run_uuid`: the upload can't reach it.
+
+Functions called locally in a job change nothing: their calls join the job's pipeline too.
+
+### From a local call
+
+Outside a job, a function called locally, as `Op(*args, **kwargs)`, is a run, and gives its remote calls a pipeline.
+That includes calls from its threads and from the functions it calls locally.
+
+Before the function runs, the call:
+
+1. Creates a run named after the function, which stands for the local call, and marks it running. This run is the pipeline's anchor.
+2. Points `tracking` at the run, and logs the call's arguments, defaults included, as its inputs.
+
+If creating the run fails, the call raises that error; if marking it running fails, it raises `PipelineError`. Either way the function doesn't run.
+
+The first remote call then:
+
+1. Creates the pipeline, with the same name and the function's [`pipeline`](/docs/references/functions/op/#pipeline) settings.
+   With `mount`, it uploads the function's mounts to the pipeline, as `submit()` does for a run.
+2. Waits until the pipeline runs, for up to 5 minutes.
+
+Each remote call then creates its run in the pipeline, with a `call` edge from the anchor.
+A run with `mount` doesn't upload: it copies its code from the pipeline's upload when it compiles.
+
+If a step fails once the pipeline exists, the call raises `PipelineError`, or `SourceError` for the upload.
+Later remote calls raise the same error without creating a run, until the local calls end.
+If creating the pipeline fails, the error is raised as is, and the next remote call tries again.
+
+When the function returns, its value is logged as `result`.
+Arguments and a result that aren't JSON, or are over the 1 MiB inline limit, are left out.
+Before the run's status is set, its tracking logs are uploaded.
+
+The pipeline stays open while any function called locally runs in the process:
+
+- Parallel local calls share it: the first one supplies its name, settings, code and status.
+- If the first call raises or is interrupted with Ctrl-C, its run fails or stops at once, and Polyaxon stops the pipeline's unfinished runs.
+  Remote calls from local calls still running then raise `PipelineError`.
+- Otherwise, the run succeeds when the last local call ends, and Polyaxon stops the pipeline's unfinished runs.
+- If that status can't be written, after two retries on server errors, the call that returned raises `PipelineError` with the run's `run_uuid`: stop that run to end the pipeline.
+  A call that is already raising keeps its error, and the SDK logs a warning.
+
+After that, remote calls create standalone runs again, and the next local call starts a new pipeline.
+A local call that makes no remote calls creates no pipeline.
+With NO_OP or offline, the call is plain Python: nothing is created.
+
+See [Orchestrating functions](/docs/functions/orchestration/).
+
+## remote()
+
+`remote(wait_timeout=None)` submits the run and waits for its result, as [`Invocation.result()`](/docs/references/functions/invocation/#result) does.
+When `wait_timeout` passes, it raises `WaitTimeout` and the run keeps going.

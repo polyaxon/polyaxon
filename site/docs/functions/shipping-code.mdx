@@ -1,0 +1,115 @@
+---
+title: "Shipping code"
+description: "Get a function's code and data into its job: bake it into the image or upload it with each call."
+label: "Beta · v2.23+"
+---
+
+The job imports the function's module, so the module has to be in the job's container.
+Either the image already holds it, or `upload=True` or `mount` uploads it with each call.
+
+## Code in the image
+
+Suppose your image includes a Python package called `pipelines` with a training function in `pipelines/train.py`.
+
+```python
+# pipelines/train.py, installed in the image as the `pipelines` package
+from polyaxon.functions import op
+
+
+@op(image="registry.example.com/team/pipelines:1.4")
+def train(epochs: int) -> float:
+    ...
+```
+
+How the worker finds `train` depends on how you call it.
+
+- If you use `from pipelines.train import train` and call `train.remote(3)`, the worker imports `pipelines.train` from the image.
+- If you run `python pipelines/train.py` and the script calls `train.remote(3)`, the worker looks for the same file path inside the job. For example, if the job starts in `/app`, the file must be at `/app/pipelines/train.py`.
+
+In both cases, the job runs the copy in the image. Rebuild and push the image after you change the code, or set `build` with `upload=True` to build it from the upload on each call.
+
+Use the image for code that changes less often than it runs, for dependencies that need building, and for functions called from DAG, matrix or schedule operations.
+
+## Upload with mount
+
+`mount` uploads local folders to the run's artifacts before the run starts.
+The first mount is the code: the job starts in it and imports the function from it.
+
+`upload=True` uploads the folder where you start Python, as `polyaxon run -u` does. It's the mount `".:uploads"`, put before any other:
+
+```python
+# jobs.py
+from polyaxon.functions import op
+
+
+@op(image="polyaxon/polyaxon-quick-start", upload=True)
+def add(a: int, b: int = 1) -> int:
+    return a + b
+```
+
+Run this example from the folder containing `jobs.py`. Each call to `.remote()` or `.submit()` uploads that folder to `uploads/` in the run's artifacts, unless the call is in a pipeline: see [Mounts and nested calls](#mounts-and-nested-calls).
+
+If you start Python one level up, the upload now includes the rest of your project. Use `.polyaxonignore` to exclude files, or name the folder you want to upload as in the next example.
+
+Symlinks are left out of the upload unless you set `symlink_mode`: `resolve-safe` uploads the links that point inside the folder, `resolve-all` all of them.
+
+### Code and data
+
+Later mounts are data, each uploaded to its own folder next to the code:
+
+```text
+project/
+├── src/
+│   └── jobs.py
+└── data/
+    └── sample.csv
+```
+
+```python
+# src/jobs.py, called from project/
+from pathlib import Path
+
+from polyaxon.functions import op
+
+
+@op(image="polyaxon/polyaxon-quick-start", mount=["./src:code", "./data:data"])
+def count_rows(name: str) -> int:
+    # The job starts in `code/`; the data is next to it
+    path = Path.cwd().parent / "data" / name
+    return len(path.read_text().splitlines())
+```
+
+Start Python from `project/` with `src/` on the Python path (for example, `PYTHONPATH=src python`). Import the function with `from jobs import count_rows`.
+
+Why `jobs` instead of `src.jobs`? The first mount puts `jobs.py` directly inside `code/`. There's no `src/` folder inside it, so importing from `src.jobs` raises `DefinitionError` when Python evaluates `@op`.
+
+Call `count_rows.remote("sample.csv")`. The job starts in `code/`, with `data/` alongside it. That's why the function goes up one level with `Path.cwd().parent` to find `data/sample.csv`.
+
+### When an upload fails
+
+If a mount is empty or its upload fails, the run is marked failed and never starts, and the call raises `SourceError` with the run's UUID.
+When you call a function directly, its upload goes to the pipeline its remote calls create: if that upload fails, the pipeline is marked failed, and each of the call's remote calls raises the same `SourceError`.
+
+### Mounts and nested calls
+
+A pipeline's code is uploaded once, and its runs copy theirs from that upload, however deep the calls go: see [Orchestrating functions](/docs/functions/orchestration/).
+
+- In a job, it's the job's own upload, made when the job was submitted.
+- On your machine, it's the `mount` of the function you call directly, uploaded to the pipeline on its first remote call with that function's `symlink_mode`. Put `mount` and `symlink_mode` on that function.
+
+Each mount of a child copies a path from that upload, so it must point inside a path the upload holds, both relative to the folder where you start Python: `./src/models:code` copies from an upload of `./src`.
+Otherwise the child fails when it compiles:
+
+```text
+`train` mounts `./data`, which `main` didn't upload: add it to `main`'s mount, with the same path.
+```
+
+A call from a regular DAG, matrix or schedule operation can't reach an upload, so a function with `mount` raises `SourceError` there: put that function's code in the image.
+
+## Caching
+
+With [caching](/docs/references/polyaxonfile/helpers/cache/) on, the cache key covers the function's inputs, not the files a mount uploads.
+After you edit mounted code, a call with the same arguments returns the previous result.
+Disable the cache while you iterate, or change an input.
+
+For the exact `mount` rules, see the [op reference](/docs/references/functions/op/#mount).

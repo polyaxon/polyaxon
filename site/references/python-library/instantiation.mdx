@@ -112,7 +112,7 @@ Configuring and authenticating a client using environment variables could be use
 ### Provide a configured client:
 
 ```python
-from polyaxon.client import PolyaxonClient, ProjectClient, RunClient
+from polyaxon.client import ClientConfig, PolyaxonClient, ProjectClient, RunClient
 
 client = PolyaxonClient(token=API_TOKEN,
                         config=ClientConfig(host=HOST, use_https=None, verify_ssl=None))
@@ -125,12 +125,11 @@ For tracking:
 
 ```python
 from polyaxon import tracking
-from polyaxon.client import PolyaxonClient, RunClient
+from polyaxon.client import ClientConfig, PolyaxonClient
 
 client = PolyaxonClient(token=API_TOKEN,
                         config=ClientConfig(host=HOST, use_https=None, verify_ssl=None))
-run_client = RunClient(client=client)
-tracking.init(client=run_client)
+tracking.init(client=client)
 ```
 
 > **Note**: `API_TOKEN` is only required for EE and Cloud

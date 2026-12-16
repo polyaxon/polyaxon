@@ -1,0 +1,141 @@
+---
+title: "Running functions"
+description: "Call functions locally or remotely, wait for results or pick them up later, and run functions from the CLI and Polyaxonfiles."
+label: "Beta · v2.23+"
+---
+
+The examples on this page use a `jobs.py` that ships its folder as the code:
+
+```python
+# jobs.py
+from polyaxon.functions import op
+
+IMAGE = "polyaxon/polyaxon-quick-start"
+
+
+@op(image=IMAGE, upload=True)
+def add(a: int, b: int = 1) -> int:
+    return a + b
+```
+
+Run the snippets from the folder that holds `jobs.py`, in a project context set with `polyaxon init -p <project>`.
+
+## Local and remote calls
+
+| Call | Runs | Returns |
+|---|---|---|
+| `add(2, b=3)` | locally | the value |
+| `add.remote(2, b=3)` | in a job | the value, once the run finishes |
+| `add.submit(2, b=3)` | in a job | an `Invocation`, once the run is created |
+| `add.bind(2, b=3)` | nowhere yet | an `Operation` to submit later |
+| `add.attach(run_uuid)` | nothing new | an `Invocation` for an existing run |
+
+Calls take exactly the function's arguments, validated against its type hints before anything is submitted.
+A wrong argument raises `ArgumentError` locally, with no run created.
+
+A local call is a run, with its inputs and `result`, and remote calls made during it join a pipeline: see [Orchestrating functions](/docs/functions/orchestration/#from-your-machine).
+Recording it takes about 2 seconds. For tests and tight loops, set `POLYAXON_NO_OP=true` to make local calls plain Python; remote calls then raise `OfflineError`.
+
+## Wait for a result
+
+`.remote()` submits a run, waits for it, and returns the function's value:
+
+```python
+from jobs import add
+
+print(add.remote(2, b=3))  # 5
+```
+
+If the function raises, `.remote()` raises `InvocationFailed`; see [Errors](/docs/references/functions/errors/).
+
+## Submit now, collect later
+
+`.submit()` returns an `Invocation` once the run is created and its `mount` folders uploaded, without waiting for the run, so you can start several runs and collect them afterwards:
+
+```python
+from jobs import add
+from polyaxon.functions import WaitTimeout
+
+invocations = [add.submit(i, b=i) for i in range(3)]
+print([inv.uuid for inv in invocations])
+
+try:
+    print([inv.result(timeout=600) for inv in invocations])  # [0, 2, 4]
+except WaitTimeout as e:
+    print("still running:", e.run_uuid)
+```
+
+`[add.remote(i, b=i) for i in range(3)]` would run them one after another: each `.remote()` waits for its run before the next starts.
+
+`result(timeout=...)` raises `WaitTimeout` when the timeout passes, and the run keeps going.
+`timeout=0` checks once.
+`status()` returns the last status without waiting, and `cancel()` stops the run.
+
+Waiting never resubmits a run, and any process can pick it up again with its UUID:
+
+```python
+from jobs import add
+
+print(add.attach("<run-uuid>").result())
+```
+
+## Bind without submitting
+
+`.bind()` validates the arguments and returns an `Operation`, which submits nothing until you call `submit()` or `remote()`:
+
+```python
+from jobs import add
+
+operation = add.bind(2, b=3)
+print(operation.operation.to_yaml())  # the operation, as YAML
+print(operation.remote())  # 5
+```
+
+`add.component.to_yaml()` prints the function's component.
+
+## From the CLI
+
+`polyaxon run` runs a function from a Python file, with params like any operation:
+
+```bash
+# The file's `main`, or its only @op
+polyaxon run -f jobs.py -P a=2 -P b=3
+# A named function
+polyaxon run -f jobs.py:add -P a=2 -P b=3
+```
+
+The CLI imports the file the way the job does, so code under `if __name__ == "__main__":` doesn't run.
+Values from the CLI are rendered and typed as for any operation.
+
+`polyaxon ops get -uid <run-uuid>` shows the run, with its `result` output.
+
+## From a Polyaxonfile
+
+An operation can reference a function with [`pathRef`](/docs/references/polyaxonfile/specification/operation/#pathref):
+
+```yaml
+version: 1.1
+kind: operation
+pathRef: ./jobs.py:add
+params:
+  a:
+    value: 2
+```
+
+In a DAG, other operations read a function's value as `{{ ops.<name>.outputs.result }}`.
+
+## Restart with new arguments
+
+A function's run restarts like any run.
+To change an argument, restart it with an operation that overrides the param:
+
+```python
+from polyaxon.client import RunClient
+
+RunClient(run_uuid="<run-uuid>").restart(
+    content={"kind": "operation", "params": {"b": {"value": 10}}}
+)
+```
+
+The other arguments keep their values as first sent.
+An overridden value is rendered like any param, so `"{{ globals.uuid }}"` there becomes the new run's UUID.

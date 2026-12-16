@@ -50,14 +50,13 @@ Usage: polyaxon run [OPTIONS]
   $ polyaxon run --sandbox --image python:3.12
   $ polyaxon run -f service.yaml --sandbox
 
-  If a python file contains a component main, you can run that component
+  Run a python file's `main`, or its only `@op`
 
-  $ polyaxon run -pm path/to/my-component.py
+  $ polyaxon run -f path/to/jobs.py
 
-  If a python file contains more than one component, you can specify the
-  component to run
+  Run a specific `@op`, component or operation from a python file
 
-  $ polyaxon run -pm path/to/my-component.py:componentA
+  $ polyaxon run -f path/to/jobs.py:train -P epochs=5
 
   Uploading current folder to the default uploads path
 
@@ -79,15 +78,14 @@ Usage: polyaxon run [OPTIONS]
 Options:
   -p, --project TEXT              The project name, e.g. 'mnist' or
                                   'acme/mnist'.
-  -f, --file PATH                 The polyaxonfiles to run.
-  -pm, --python-module TEXT       The python module containing the
-                                  polyaxonfile to run.
+  -f, --file PATH                 The polyaxonfiles to run; the first may be a
+                                  Python file, `file.py` or `file.py:name`.
   --url TEXT                      The url containing the polyaxonfile to run.
   --hub TEXT                      The Component Hub name containing the
                                   polyaxonfile to run.
   --image TEXT                    The image to run, shortcut for `container:
-                                  {image: ...}`. Without -f/-pm/--url/--hub,
-                                  the run is defined inline and the default
+                                  {image: ...}`. Without -f/--url/--hub, the
+                                  run is defined inline and the default
                                   polyaxonfile is not read; use `-f
                                   polyaxonfile.yaml --image ...` to change its
                                   image. Inline options apply after the files.
@@ -110,11 +108,11 @@ Options:
                                   `--ports 80,443`.
   --sandbox                       Enable `plugins.sandbox` (exec, filesystem
                                   and PTY API) on a service run. Without
-                                  -f/-pm/--url/--hub or a default
-                                  polyaxonfile, the inline run is a service;
-                                  other kinds and matrix runs are rejected,
-                                  never converted. It does not change which
-                                  polyaxonfile is read.
+                                  -f/--url/--hub or a default polyaxonfile,
+                                  the inline run is a service; other kinds and
+                                  matrix runs are rejected, never converted.
+                                  It does not change which polyaxonfile is
+                                  read.
   -n, --name TEXT                 Name to give to this run, must be unique
                                   within the project, could be none.
   --tags TEXT                     Tags of this run (comma separated values).
@@ -146,7 +144,8 @@ Options:
                                   internal target contents; resolve-all also
                                   includes external targets; error rejects
                                   links. Skipped links are reported in a
-                                  warning.  [default: skip]
+                                  warning. Defaults to the polyaxonfile's
+                                  `symlinkMode`, else skip.
   --symlink-report-limit INTEGER RANGE
                                   Maximum symlinks listed per directory
                                   upload. Use 0 for totals only.  [default:

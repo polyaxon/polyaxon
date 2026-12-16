@@ -1,0 +1,74 @@
+---
+title: "Tracking inside functions"
+sidebarTitle: "Tracking"
+description: "Log metrics, collect resources and use tracking integrations from functions that run as Polyaxon jobs with @op."
+label: "Beta · v2.23+"
+---
+
+## Overview
+
+When you run a [function](/docs/functions/overview/) on Polyaxon, the worker starts tracking before your code runs. You can log metrics right away and find the job's environment details in `outputs/env.json`.
+
+## Tracking
+
+Call `tracking.log_metrics()` and the other `tracking.log_*()` functions directly.
+This example adds `train` to the `jobs.py` from [Running functions](/docs/functions/running-functions/):
+
+```python
+from polyaxon import tracking
+from polyaxon.functions import op
+
+
+@op(image=IMAGE, upload=True)
+def train(epochs: int) -> float:
+    loss = 1.0
+    for epoch in range(epochs):
+        loss /= 2
+        tracking.log_metrics(step=epoch, loss=loss)
+    return loss
+```
+
+Try `train.remote(3)` and open the run in the dashboard. The loss chart shows all three values, `0.5`, `0.25` and `0.125`. Under outputs, you'll see the last `loss` and the function's return value, `result`. Both are `0.125` in this example.
+
+Reserve the name `result` for the return value. A metric with that name can overwrite it.
+
+Code shared with jobs that aren't functions can call `tracking.get_or_create_run()`.
+Inside a function it returns the worker's run; in another in-cluster job it starts tracking for that job's run:
+
+```python
+def log_epoch(epoch: int, loss: float):
+    tracking.get_or_create_run().log_metrics(step=epoch, loss=loss)
+```
+
+## On your machine
+
+A function you call directly on your machine is a run too: `tracking.log_*()` calls inside it, and inside the functions it calls directly, log to that run.
+When the call ends, its logs are uploaded before its status is set, and `tracking` goes back to the run it had before, if any.
+
+## Resources
+
+CPU, memory and GPU usage are collected for the function's run, unless `plugins.collectResources` is off:
+
+```python
+@op(image=IMAGE, upload=True, plugins={"collectResources": False})
+def train(epochs: int) -> float:
+    ...
+```
+
+## Integrations
+
+These integrations log to the current run, so they log to the function's run without changes: Keras, TensorFlow, XGBoost, LightGBM, scikit-learn, fastai, Hugging Face, TensorBoard and LangChain.
+
+Two need a change:
+
+- PyTorch Lightning: `PolyaxonCallback` calls `tracking.init()` itself.
+  Pass `collect_resources=False`, so the pod's resources aren't collected twice.
+  See [PyTorch Lightning](/integrations/tracking/tracking-pytorch-lightning/#inside-op-functions).
+- Ignite: `PolyaxonLogger` creates its own run unless you pass one: `PolyaxonLogger(run=tracking.get_or_create_run())`.
+  See [Ignite](/integrations/tracking/tracking-ignite/#inside-op-functions).
+
+## Reusing an existing training script
+
+When you move a training loop into an `@op` function, leave out `tracking.init()` and `tracking.end()`. Calling `init()` again can duplicate resource samples or pick up a different run from a `.polyaxon/` folder in the image. Calling `end()` early can cut off later logs.
+
+Polyaxon sets the final status when the job finishes. Return normally on success and let exceptions propagate on failure. Calling `tracking.log_succeeded()` or `tracking.log_failed()` yourself can mark the run as finished while your code is still running.

@@ -1,0 +1,59 @@
+---
+title: "Functions: Invocation"
+sidebarTitle: "Invocation"
+description: "Handles on submitted function runs: status, waiting, results, failures and cancellation."
+label: "Beta · v2.23+"
+---
+
+An `Invocation` is a handle on a submitted run.
+`Op.submit()` and `Operation.submit()` return one, and `Op.attach(run_uuid)` returns one for an existing run, from any process.
+Waiting on an invocation never resubmits its run.
+
+## Invocation
+
+```python
+class polyaxon.functions.Invocation
+```
+
+| Member | Description |
+|---|---|
+| `uuid` | the run's UUID |
+| `client` | the run's [`RunClient`](/docs/references/python-library/run-client/) |
+| `status()` | the run's last status |
+| `wait(timeout=None)` | waits for a final status and returns it |
+| `result(timeout=None)` | waits, then returns the function's value or raises its failure |
+| `cancel()` | stops this run only |
+
+An `Invocation` can be passed as an argument to another call: see [Invocations as arguments](/docs/references/functions/operation/#invocations-as-arguments).
+
+## wait()
+
+`wait(timeout=None)` polls the run's status every `watch_interval` seconds (5 by default) until the run reaches a final status: succeeded, failed, stopped, skipped, or another done status.
+Server errors (500, 502, 503, 504) are retried.
+
+`timeout` is in seconds.
+When it passes, `wait()` raises `WaitTimeout`, whose `status` is the last status seen, and the run keeps going.
+`None` waits without limit, and `0` checks once.
+
+## result()
+
+`result(timeout=None)` waits as `wait()` does, then:
+
+| Final status | Result |
+|---|---|
+| succeeded | returns the run's `result` output, `None` when the function returned `None` |
+| failed, with an exception from the function | raises `InvocationFailed` with `remote_type` set to the exception's type name |
+| failed for another reason, such as a timeout or a failed upload | raises `InvocationFailed` with `remote_type=None` |
+| stopped | raises `InvocationStopped` |
+| skipped | raises `InvocationSkipped` |
+
+The message names the function, the run and its status, followed by the exception's `Type: message`, or by the reason the platform recorded.
+A cache hit returns its source run's `result`, and a retried run returns its last attempt's.
+
+See [Errors](/docs/references/functions/errors/).
+
+## cancel()
+
+`cancel()` stops the invocation's run.
+If that run anchors a pipeline, Polyaxon then stops the pipeline's unfinished children, as it does whenever an anchor finishes.
+Cancelling a child doesn't stop the runs it created: they belong to the anchor's pipeline.

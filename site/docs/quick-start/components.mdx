@@ -29,9 +29,9 @@ The run command consumes configuration files, also called Polyaxonfile, from dif
  * From local files using the `-f` flag:
     * `polyaxon run -p quick-start -f path/to/polyaxonfile.yaml`
     * `polyaxon run -p quick-start -f path/to/polyaxonfile.yaml -f path/to/polyaxonfile_override.yaml`
- * From local Python files using `--python-module` or `-pm` flag:
-    * `polyaxon run -p quick-start -pm path/to/pythonfile.py` in this case Polyaxon will look for a variable `main` which will contain your component.
-    * `polyaxon run -p quick-start -pm path/to/pythonfile.py:component-name` if you have multiple components in your Python file you can specify which one to run.
+ * From local Python files, also using the `-f` flag:
+    * `polyaxon run -p quick-start -f path/to/pythonfile.py` in this case Polyaxon will look for a variable `main` which will contain your component, or the only `@op` function the file defines.
+    * `polyaxon run -p quick-start -f path/to/pythonfile.py:component_name` if you have multiple components or `@op` functions in your Python file you can specify which one to run.
  * From urls using the `--url` flag:
     * `polyaxon run -p quick-start --url=https://public-site.com/polyaxonfile.yaml` this is the command that we used to avoid cloning the project locally.
  * From a registry `--hub` flag:

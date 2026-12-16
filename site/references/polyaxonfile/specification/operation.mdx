@@ -53,6 +53,7 @@ the same fields. This page covers the fields an operation usually sets; the
   - __schedule__: Union[[V1CronSchedule](/docs/references/polyaxonfile/orchestration/schedules/cron/), [V1IntervalSchedule](/docs/references/polyaxonfile/orchestration/schedules/interval/), [V1DateTimeSchedule](/docs/references/polyaxonfile/orchestration/schedules/datetime/)], optional
   - __events__: List[[V1EventTrigger](/docs/references/polyaxonfile/orchestration/events/specification/)], optional
   - __mount__: List[[V1Mount](/docs/references/polyaxonfile/specification/mount/)], optional
+  - __symlink_mode__: str, optional
   - __build__: [V1Build](/docs/references/polyaxonfile/orchestration/build/specification/), optional
   - __hooks__: List[[V1Hook](/docs/references/polyaxonfile/orchestration/hooks/specification/)], optional
   - __matrix__: Union[[V1Mapping](/docs/references/polyaxonfile/orchestration/mapping/specification/), [V1GridSearch](/docs/references/polyaxonfile/orchestration/matrix/grid-search/), [V1RandomSearch](/docs/references/polyaxonfile/orchestration/matrix/random-search/), [V1Hyperband](/docs/references/polyaxonfile/orchestration/matrix/hyperband/), [V1Bayes](/docs/references/polyaxonfile/orchestration/matrix/bayesian-optimization/), [V1TPE](/docs/references/polyaxonfile/orchestration/matrix/tpe/), [V1Iterative](/docs/references/polyaxonfile/orchestration/matrix/iterative/)], optional
@@ -418,6 +419,23 @@ operation:
   ...
 ```
 
+### symlinkMode
+
+> **Note**: ver 2.23+.
+
+This section sets how directory uploads, `polyaxon run -u` and the mounts, treat symlinks:
+`skip`, the default, omits links; `resolve-safe` uploads the contents of links whose targets
+are inside the uploaded folder; `resolve-all` also uploads targets outside it; `error` rejects links.
+`polyaxon run --symlink-mode` overrides it.
+```yaml
+operation:
+  ...
+  symlinkMode: resolve-safe
+  mount:
+    - ./src:code
+  ...
+```
+
 ### build
 
 > **Note**: Please check [V1Build](/docs/references/polyaxonfile/orchestration/build/specification/) for more details.
@@ -546,6 +564,18 @@ kind: operation
 pathRef: ../data-processing/component-clean.yaml
 ...
 ```
+
+A path can also name a Python file, `file.py` or `file.py:name`, holding an
+`@op` or a component, as a model or a mapping:
+
+```yaml
+kind: operation
+pathRef: ../ml-modeling/jobs.py:train
+```
+
+Without a name, Polyaxon reads `main`, or the only `@op` the file defines.
+The CLI imports the file, as `polyaxon run -f jobs.py:train` does, so a Python
+path can't be used from a component read with `hubRef` or `urlRef`.
 
 > Please note that you can only use this reference when using the CLI tool.
 

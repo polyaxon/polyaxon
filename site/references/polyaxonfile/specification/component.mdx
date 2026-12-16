@@ -47,6 +47,7 @@ the rest, such as `params`, `matrix`, `schedule`, references, and `runPatch`.
   - __termination__: [V1Termination](/docs/references/polyaxonfile/specification/termination/), optional
   - __plugins__: [V1Plugins](/docs/references/polyaxonfile/specification/plugins/), optional
   - __mount__: List[[V1Mount](/docs/references/polyaxonfile/specification/mount/)], optional
+  - __symlink_mode__: str, optional
   - __build__: [V1Build](/docs/references/polyaxonfile/orchestration/build/specification/), optional
   - __hooks__: List[[V1Hook](/docs/references/polyaxonfile/orchestration/hooks/specification/)], optional
   - __inputs__: [V1IO](/docs/references/polyaxonfile/specification/io/), optional
@@ -391,6 +392,23 @@ operation:
     - /path/in/host:/path/in/container  # defined as string
     - path_from: /path/in/host          # defined as object
       path_to: /path/in/container
+  ...
+```
+
+### symlinkMode
+
+> **Note**: ver 2.23+.
+
+This section sets how directory uploads, `polyaxon run -u` and the mounts, treat symlinks:
+`skip`, the default, omits links; `resolve-safe` uploads the contents of links whose targets
+are inside the uploaded folder; `resolve-all` also uploads targets outside it; `error` rejects links.
+`polyaxon run --symlink-mode` overrides it.
+```yaml
+operation:
+  ...
+  symlinkMode: resolve-safe
+  mount:
+    - ./src:code
   ...
 ```
 
