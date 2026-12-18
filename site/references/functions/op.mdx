@@ -28,7 +28,7 @@ Use it as `@op` or `@op(**fields)`.
 | `upload` | see [upload](#upload) |
 | `mount`, `symlink_mode` | see [mount](#mount) |
 | `build`, `queue`, `namespace`, `presets`, `cache`, `termination`, `plugins`, `hooks` | |
-| `pipeline` | not a component field: see [pipeline](#pipeline) |
+| `concurrency` | not a component field: see [concurrency](#concurrency) |
 
 `op` builds the component when the module is imported, so a definition error raises at import.
 
@@ -74,18 +74,14 @@ A value that isn't a bool raises `DefinitionError`.
 [`Operation.submit()`](/docs/references/functions/operation/#submit) uploads the mounts.
 In a pipeline, a run copies its mounts from the pipeline's upload instead: see [Mounts and nested calls](/docs/functions/shipping-code/#mounts-and-nested-calls).
 
-### pipeline
+### concurrency
 
-`pipeline` sets up the pipeline that the function's call creates. It takes a dict:
+`concurrency` takes a positive int: how many of the runs the function's call owns run at once, not counting the call's own run.
+Another value raises `DefinitionError` at import.
+It applies when the function's call owns the pipeline: when it runs as the outermost job, or when it's the first function called locally in the process.
+Otherwise it's ignored, and the runs join the pipeline that already exists.
 
-| Key | Value |
-|---|---|
-| `queue` | a string: the queue of the pipeline's runs that don't set their own |
-| `concurrency` | a positive int: how many of its runs run at once, not counting the caller |
-
-Another key, or a value of another type, raises `DefinitionError` at import.
-The settings apply when the function creates the pipeline: when it runs as the outermost job, or when it's the first function called locally in the process.
-Otherwise they're ignored, and the runs join the pipeline that already exists.
+The owner's `queue` also goes to the runs in its pipeline that don't set their own.
 
 ## Types
 
@@ -146,7 +142,7 @@ What `@op` returns.
 | Member | Description |
 |---|---|
 | `Op(*args, **kwargs)` | calls the function locally, as a run; its remote calls join a pipeline, see [From a local call](/docs/references/functions/operation/#from-a-local-call) |
-| `pipeline` | a copy of the `pipeline` settings |
+| `concurrency` | the `concurrency` value |
 | `fn` | the decorated function |
 | `ref` | what the worker loads: `module:name`, or `path/to/script.py:name` for a script, relative to the code root or the working directory |
 | `component` | a copy of the function's `V1Component` |

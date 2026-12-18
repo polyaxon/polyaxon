@@ -68,9 +68,9 @@ If an upload is empty or fails, the run is marked failed and never starts, and `
 
 Calls made while a function runs create runs in the job's own project.
 
-- In a job outside any pipeline, the first call creates a pipeline anchored on that job.
+- In a job outside any pipeline, the first call makes the job the pipeline: a `dag` that still runs as the job.
   Each call creates a child in it, with a `call` edge from the caller, and calls made by the children join the same pipeline.
-  Children of a function with `mount` run from the anchor's upload.
+  Children of a function with `mount` run from the job's upload.
 - In an operation of a regular DAG, matrix or schedule, calls create standalone runs.
   Calling a function with `mount` there raises `SourceError` with no `run_uuid`: the upload can't reach it.
 
@@ -78,28 +78,24 @@ Functions called locally in a job change nothing: their calls join the job's pip
 
 ### From a local call
 
-Outside a job, a function called locally, as `Op(*args, **kwargs)`, is a run, and gives its remote calls a pipeline.
+Outside a job, a function called locally, as `Op(*args, **kwargs)`, is a run, and its remote calls join it as their pipeline.
 That includes calls from its threads and from the functions it calls locally.
 
 Before the function runs, the call:
 
-1. Creates a run named after the function, which stands for the local call, and marks it running. This run is the pipeline's anchor.
+1. Creates a run named after the function, which stands for the local call, and marks it running. This run owns the remote calls.
 2. Points `tracking` at the run, and logs the call's arguments, defaults included, as its inputs.
 
 If creating the run fails, the call raises that error; if marking it running fails, it raises `PipelineError`. Either way the function doesn't run.
 
-The first remote call then:
+With `mount`, the first remote call uploads the function's mounts to the run, as `submit()` does for a run.
+Its first child then makes the run the pipeline, with the function's [`concurrency`](/docs/references/functions/op/#concurrency).
+Each remote call creates its run there, with a `call` edge from its caller.
+A run with `mount` doesn't upload: it copies its code from the upload when it compiles.
 
-1. Creates the pipeline, with the same name and the function's [`pipeline`](/docs/references/functions/op/#pipeline) settings.
-   With `mount`, it uploads the function's mounts to the pipeline, as `submit()` does for a run.
-2. Waits until the pipeline runs, for up to 5 minutes.
-
-Each remote call then creates its run in the pipeline, with a `call` edge from the anchor.
-A run with `mount` doesn't upload: it copies its code from the pipeline's upload when it compiles.
-
-If a step fails once the pipeline exists, the call raises `PipelineError`, or `SourceError` for the upload.
-Later remote calls raise the same error without creating a run, until the local calls end.
-If creating the pipeline fails, the error is raised as is, and the next remote call tries again.
+If the upload fails, the call raises `SourceError`, and later remote calls raise the same error without creating a run, until the local calls end.
+The run isn't marked failed: the function can catch the error and return.
+A mount whose source is absolute or outside the folder where you start Python isn't uploaded, and remote calls raise `SourceError`.
 
 When the function returns, its value is logged as `result`.
 Arguments and a result that aren't JSON, or are over the 1 MiB inline limit, are left out.

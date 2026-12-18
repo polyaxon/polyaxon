@@ -88,14 +88,14 @@ Call `count_rows.remote("sample.csv")`. The job starts in `code/`, with `data/` 
 ### When an upload fails
 
 If a mount is empty or its upload fails, the run is marked failed and never starts, and the call raises `SourceError` with the run's UUID.
-When you call a function directly, its upload goes to the pipeline its remote calls create: if that upload fails, the pipeline is marked failed, and each of the call's remote calls raises the same `SourceError`.
+When you call a function directly, its upload goes to its run on the first remote call: if that upload fails, that call and each later remote call raise the same `SourceError`, and the run isn't marked failed.
 
 ### Mounts and nested calls
 
 A pipeline's code is uploaded once, and its runs copy theirs from that upload, however deep the calls go: see [Orchestrating functions](/docs/functions/orchestration/).
 
 - In a job, it's the job's own upload, made when the job was submitted.
-- On your machine, it's the `mount` of the function you call directly, uploaded to the pipeline on its first remote call with that function's `symlink_mode`. Put `mount` and `symlink_mode` on that function.
+- On your machine, it's the `mount` of the function you call directly, uploaded to its run on its first remote call with that function's `symlink_mode`. Put `mount` and `symlink_mode` on that function.
 
 Each mount of a child copies a path from that upload, so it must point inside a path the upload holds, both relative to the folder where you start Python: `./src/models:code` copies from an upload of `./src`.
 Otherwise the child fails when it compiles:

@@ -55,5 +55,5 @@ See [Errors](/docs/references/functions/errors/).
 ## cancel()
 
 `cancel()` stops the invocation's run.
-If that run anchors a pipeline, Polyaxon then stops the pipeline's unfinished children, as it does whenever an anchor finishes.
-Cancelling a child doesn't stop the runs it created: they belong to the anchor's pipeline.
+If that run owns calls, Polyaxon then stops its unfinished calls, as it does whenever such a run finishes.
+Cancelling a child doesn't stop the runs it created: they belong to the outermost run.
