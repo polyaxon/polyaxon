@@ -20,6 +20,7 @@ based on a list of parameter combinations.
   - __concurrency__: int, optional
   - __name_suffix__: str, optional
   - __early_stopping__: List[[EarlyStopping](/docs/references/polyaxonfile/helpers/early-stopping)], optional
+  - __verbatim__: bool, optional
 
 ## YAML usage
 
@@ -30,6 +31,7 @@ matrix:
   concurrency:
   nameSuffix:
   earlyStopping:
+  verbatim:
 ```
 
 ## Python usage
@@ -117,3 +119,19 @@ matrix:
 
 For more details please check the
 [early stopping section](/docs/references/polyaxonfile/helpers/early-stopping/).
+
+### verbatim
+
+An optional flag to pass every value as written to its run:
+type-validated, but neither rendered nor evaluated,
+like a [verbatim param](/docs/references/polyaxonfile/specification/params/#verbatim).
+The values must be an explicit list.
+
+```yaml
+matrix:
+  kind: mapping
+  verbatim: true
+  values:
+    - id: "007"
+      query: "{{ not a template }}"
+```

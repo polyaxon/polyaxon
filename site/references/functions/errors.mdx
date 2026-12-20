@@ -19,8 +19,9 @@ All of these are importable from `polyaxon.functions` and subclass `PolyaxonExce
 | `InvocationFailed` | the run failed | `remote_type` |
 | `InvocationStopped` | the run was stopped | |
 | `InvocationSkipped` | the run was skipped | |
+| `MapError` | some runs of a [`map`](/docs/references/functions/op/#map) didn't succeed; raised once all of them ended. `run_uuid` is the map's run | `results`: each item's value or exception, in input order; `errors`: the exceptions, by item index; `run_uuids`: each item's run |
 
-`WaitTimeout`, `PipelineError`, `InvocationFailed`, `InvocationStopped` and `InvocationSkipped` subclass `InvocationError`.
+`WaitTimeout`, `PipelineError`, `InvocationFailed`, `InvocationStopped`, `InvocationSkipped` and `MapError` subclass `InvocationError`.
 
 ## Remote failures
 

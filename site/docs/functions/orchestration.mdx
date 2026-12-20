@@ -46,6 +46,22 @@ Calling `.remote()` from a thread pool works too, but on your machine Ctrl-C the
 
 Collect the results you need before the outermost job returns. Once it finishes, Polyaxon stops any jobs still running in the pipeline.
 
+## Map
+
+`map` runs a function once per item and returns the values in input order:
+
+```python
+@op(image=IMAGE, upload=True)
+def squares(n: int) -> list:
+    return square.map(range(n))
+```
+
+`squares.remote(4)` returns `[0, 1, 4, 9]`. The four `square` runs belong to one `matrix` run, which joins the pipeline with a `call` edge from `squares`.
+
+- With several iterables, each gives one argument, paired by position: `add.map([1, 2], [10, 20])` returns `[11, 22]`.
+- At most `concurrency` of its runs run at once, 8 by default: `square.map(range(n), concurrency=2)`.
+- If a run fails, `map` waits for the others, then raises `MapError`. With `return_exceptions=True`, it returns the exception in that item's place.
+
 ## Handle failures
 
 If a child job fails, `.remote()` raises `InvocationFailed`. If you used `.submit()`, you get the exception when you call `.result()`. You can catch it and return a fallback value.

@@ -150,8 +150,23 @@ What `@op` returns.
 | `remote(*args, **kwargs)` | `bind(*args, **kwargs).remote()`: submits, waits, and returns the value |
 | `submit(*args, **kwargs)` | `bind(*args, **kwargs).submit()`: returns an [`Invocation`](/docs/references/functions/invocation/) |
 | `attach(run_uuid)` | the `Invocation` of an existing run; never resubmits |
+| `map(*iterables, concurrency=8, return_exceptions=False)` | runs the function once per item, as one run, and returns the values in input order; see [map](#map) |
 
 `remote()`, `submit()` and `bind()` take exactly the function's arguments: the SDK adds no keyword of its own.
+
+### map
+
+```python
+add.map([1, 2, 3], [10, 20, 30])  # [11, 22, 33]
+square.map(range(4))  # [0, 1, 4, 9]
+```
+
+- Each iterable gives one positional argument, paired by position. A single iterable passes each item whole.
+- Iterables of different lengths, items that don't bind, an `Invocation` item, or a `concurrency` that isn't a positive int raise `ArgumentError` before anything is submitted.
+- No items return `[]` and submit nothing.
+- The run is a `matrix` with a `mapping` of the items, and one run per item. Called from a function, it joins that function's pipeline as one of its calls. The items reach the runs as sent, as `remote()` arguments do.
+- `concurrency` is how many of its runs run at once.
+- It waits for every run. If any didn't succeed, it raises [`MapError`](/docs/references/functions/errors/). With `return_exceptions=True`, it returns each failure's `InvocationError` in its item's place instead.
 
 ## Python files in the CLI and YAML
 
