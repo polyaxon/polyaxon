@@ -15,7 +15,7 @@ In order to leverage those results, without rerunning the same operations, Polya
 ## Cache validation
 
 Polyaxon comes with a cache resolver and validator, that informs the compiler if an operation instance is a cache hit.
-The cache resolver is disabled by default. An operation is checked for a cache hit only when its `cache` section sets `disable: false`:
+The cache resolver is disabled by default. An operation is checked for a cache hit only when its `cache` section sets `enable: true`:
    * A DAG's or a matrix's `cache` section passes down to its operations, so one section enables the cache for all of them.
    * The `--cache` flag of `polyaxon run` sets it too.
    * A restarted or copied operation is never a cache hit.

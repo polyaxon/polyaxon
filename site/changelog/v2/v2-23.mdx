@@ -23,7 +23,7 @@ author: Polyaxon
  * **Fix**: Waiting for a run's status retries on temporary server errors.
  * **Fix**: `polyaxon ops artifacts --no-untar` works for lineage downloads.
  * **Fix**: Sorting runs by a key with special characters no longer returns a server error.
- * **Breaking**: The run cache is now opt-in. DAG and matrix runs reuse earlier results only when their `cache` section sets `disable: false`.
+ * **Breaking**: The run cache is now opt-in. DAG and matrix runs reuse earlier results only when their `cache` section sets `enable: true`. `cache.disable` still works and is deprecated.
  * **Breaking**: Remove `-pm/--python-module` from `polyaxon run` and `polyaxon check`, use `-f file.py:name`.
  * **Security**: Stop the API from reading files or importing Python modules named in submitted content.
  * **Security**: Prevent archive links from escaping the extraction directory on Python 3.9 to 3.11.
