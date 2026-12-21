@@ -34,7 +34,76 @@ Calls take exactly the function's arguments, validated against its type hints be
 A wrong argument raises `ArgumentError` locally, with no run created.
 
 A local call is a run, with its inputs and `result`, and remote calls made during it join a pipeline: see [Orchestrating functions](/docs/functions/orchestration/#from-your-machine).
-Recording it takes about 2 seconds. For tests and tight loops, set `POLYAXON_NO_OP=true` to make local calls plain Python; remote calls then raise `OfflineError`.
+Recording it takes about 2 seconds and needs a project, as `tracking.init()` does.
+
+### Async functions
+
+`@op` takes `async def` functions too:
+
+```python
+# jobs.py
+import asyncio
+
+from polyaxon.functions import op
+
+
+@op(image="polyaxon/polyaxon-quick-start", upload=True)
+async def wait_and_add(a: int, b: int = 1) -> int:
+    await asyncio.sleep(1)
+    return a + b
+
+
+if __name__ == "__main__":
+    print(asyncio.run(wait_and_add(2, b=3)))  # on your machine
+    print(wait_and_add.remote(2, b=3))  # in a job
+```
+
+A local call returns a coroutine, and its run starts when you await it.
+`await wait_and_add.fn(2, b=3)` runs the function without recording it.
+
+Local calls that overlap, as with `asyncio.gather`, share one run, which records the first call's inputs and result.
+
+### Remote calls in async code
+
+`.remote()`, `.submit()` and `.map()` block, so in an event loop they hold up its other tasks.
+Use `.aio` there, with any function, `async def` or not:
+
+```python
+import asyncio
+
+from jobs import add
+
+
+async def main():
+    print(await add.aio.remote(2, b=3))  # 5
+
+    # Both jobs run at the same time
+    print(await asyncio.gather(add.aio.remote(1), add.aio.remote(2)))  # [2, 3]
+
+    invocation = await add.aio.submit(2, b=3)
+    print(await invocation.result(timeout=600))  # 5
+
+
+asyncio.run(main())
+```
+
+`.aio.submit()` and `.aio.attach()` give an [`AsyncInvocation`](/docs/references/functions/invocation/#asyncinvocation), whose methods you await.
+There's no `.aio.map()` yet.
+
+Cancelling an `await`, as `asyncio.wait_for` does when it times out, doesn't stop a run that was submitted, or one that's still being submitted: its upload finishes and the run starts.
+Use `await invocation.cancel()` to stop it.
+If the `@op` function that made the call ends, its pipeline stops the run, or refuses it if it's still being submitted.
+
+### Call a function without recording it
+
+For unit tests, CI or tight loops, there are two ways to run it as plain Python:
+
+| Use | Effect |
+|---|---|
+| `POLYAXON_NO_OP=true pytest` | no local call is recorded, and remote calls raise `OfflineError` |
+| `add.fn(2, b=3)` | only this call isn't recorded: `@op` functions it calls still are, and its remote calls still create runs |
+
+Set `POLYAXON_NO_OP` before Python starts: it's read when `polyaxon` is imported.
 
 ## Wait for a result
 
@@ -109,6 +178,40 @@ Values from the CLI are rendered and typed as for any operation.
 
 `polyaxon ops get -uid <run-uuid>` shows the run, with its `result` output.
 
+## Run on a schedule
+
+Set `schedule` in the decorator, with any of the [Polyaxonfile schedules](/docs/references/polyaxonfile/orchestration/schedules/overview/):
+
+```python
+# jobs.py
+from polyaxon.functions import op
+from polyaxon.schemas import V1CronSchedule
+
+
+@op(
+    image="polyaxon/polyaxon-quick-start",
+    upload=True,
+    schedule=V1CronSchedule(cron="0 0 * * *"),
+)
+def train(epochs: int = 10) -> float:
+    ...
+```
+
+Submit the file to start the schedule:
+
+```bash
+polyaxon run -f jobs.py:train
+# With another value for every run
+polyaxon run -f jobs.py:train -P epochs=100
+```
+
+Each execution is a run with its own result, and it uses the code uploaded with the schedule.
+Calling the function still runs it once: `train()`, `train.remote()`, `train.submit()` and `train.map()` ignore the schedule.
+
+Submitting the file again creates a second schedule, so stop the first one with `polyaxon ops stop -uid <schedule-uuid>`.
+
+If a scheduled function calls other functions, see [Calls from DAG, matrix and schedule operations](/docs/functions/orchestration/#calls-from-dag-matrix-and-schedule-operations).
+
 ## From a Polyaxonfile
 
 An operation can reference a function with [`pathRef`](/docs/references/polyaxonfile/specification/operation/#pathref):
@@ -122,7 +225,7 @@ params:
     value: 2
 ```
 
-In a DAG, other operations read a function's value as `{{ ops.<name>.outputs.result }}`.
+In a DAG, other operations read a function's value as `{{ ops.<name>.outputs.result }}`, or, with [named outputs](/docs/references/functions/op/#named-outputs), one field as `{{ ops.<name>.outputs.<field> }}`.
 
 ## Restart with new arguments
 

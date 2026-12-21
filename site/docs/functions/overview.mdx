@@ -33,7 +33,7 @@ Start with the [Functions Quick Start](/docs/quick-start/functions/), which cont
 - **In the job**, the worker imports the function's module, calls the function with the run's inputs, and publishes the return value as the run's `result` output.
 
 The run is an ordinary Polyaxon run: it shows in the UI with its inputs, outputs, logs and resources, and you can stop, restart, copy or cache it like any job.
-Calling the function directly, as `add(2, b=3)`, is still a plain local call.
+Calling the function directly, as `add(2, b=3)`, runs it on your machine and records the call as a run: see [Local and remote calls](/docs/functions/running-functions/#local-and-remote-calls).
 
 ## When to use functions
 
@@ -41,7 +41,7 @@ Functions work well when you need a result to decide what to run next. For examp
 
 Each remote call starts a container. If you're processing thousands of small files, you could spend more time starting jobs than processing data. Send a batch of files to each job.
 
-Use a [Polyaxonfile](/docs/references/polyaxonfile/overview/) for workloads that aren't Python functions, for services, schedules and hyperparameter searches, and for pipelines you want to define and review as YAML.
+Use a [Polyaxonfile](/docs/references/polyaxonfile/overview/) for workloads that aren't Python functions, for services and hyperparameter searches, and for pipelines you want to define and review as YAML.
 
 If you already have a YAML pipeline, you can [reference a Python function with `pathRef`](/docs/functions/running-functions/#from-a-polyaxonfile) or export its component to YAML. Later steps in the DAG can read its return value with `{{ ops.<name>.outputs.result }}`.
 

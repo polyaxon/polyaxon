@@ -15,7 +15,7 @@ All of these are importable from `polyaxon.functions` and subclass `PolyaxonExce
 | `SourceError` | the code didn't reach the run: an empty or failed upload, or a call to a function with `mount` from a DAG, matrix or schedule operation | `run_uuid`, `None` when no run was created |
 | `InvocationError` | base class: a submitted run didn't produce a result | `run_uuid`, `status` |
 | `WaitTimeout` | the caller stopped waiting; the run keeps going | |
-| `PipelineError` | the pipeline that remote calls join failed: it didn't start, the first local call failed or was stopped, or the end of a local call's run couldn't be recorded; see [From a local call](/docs/references/functions/operation/#from-a-local-call) | |
+| `PipelineError` | the pipeline that remote calls join failed: it didn't start, the first local call failed or was stopped, it ended while the call was being submitted, or the end of a local call's run couldn't be recorded; see [From a local call](/docs/references/functions/operation/#from-a-local-call) | |
 | `InvocationFailed` | the run failed | `remote_type` |
 | `InvocationStopped` | the run was stopped | |
 | `InvocationSkipped` | the run was skipped | |

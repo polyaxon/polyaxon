@@ -1,6 +1,6 @@
 ---
 title: "Passing results"
-description: "Pass a result to another job and trace it back to the run that produced it."
+description: "Pass values, files and folders from one job to another, and trace them back to the run that produced them."
 label: "Beta · v2.23+"
 ---
 
@@ -42,9 +42,104 @@ print(double.remote(total))  # 10, no edge to the `add` run
 
 Both examples print `10`. In the second one, `double` receives the number `5` just as if you'd called `double.remote(5)`. There's no link back to `add` in the graph.
 
-## Large data
+## Named outputs
+
+A function that returns a `NamedTuple`, a dataclass or a pydantic model has one output per field. Add `halve` to `jobs.py`:
+
+```python
+from typing import NamedTuple
+
+
+class Halves(NamedTuple):
+    low: int
+    high: int
+
+
+@op(image=IMAGE, upload=True)
+def halve(x: int) -> Halves:
+    return Halves(low=x // 2, high=x - x // 2)
+```
+
+Pass one of them with `outputs`:
+
+```python
+from jobs import double, halve
+
+halves = halve.submit(5)
+print(halves.result())  # Halves(low=2, high=3)
+print(double.remote(halves.outputs.high))  # 6
+```
+
+The `halve` run has the outputs `low` and `high`, and no `result`.
+`result()` builds `Halves` again from them, and passing `halves.outputs.high` links the two runs as an `Invocation` does.
+Passing `halves` itself raises `ArgumentError`: pick the output.
+
+## Files and folders
 
 Arguments and return values are stored inline with the runs: the arguments of a call together, and a return value, are each limited to 1 MiB as JSON.
-For anything bigger, save the data as an artifact or to a shared store, and pass its path.
+For a model, a dataset or anything else you keep in files, return an `Artifact` with the path of the file or the folder.
+Annotate a parameter with `Artifact` to take one:
 
-See [Invocations as arguments](/docs/references/functions/operation/#invocations-as-arguments) for the exact rules.
+```python
+# jobs.py
+import json
+from typing import List
+
+from polyaxon.functions import Artifact, op
+
+IMAGE = "polyaxon/polyaxon-quick-start"
+
+
+@op(image=IMAGE, upload=True)
+def train(lr: float) -> Artifact:
+    with open("model.json", "w") as f:
+        json.dump({"weight": 2 * lr}, f)
+    return Artifact("model.json")
+
+
+@op(image=IMAGE, upload=True)
+def evaluate(model: Artifact, x: int) -> float:
+    with open(model.path) as f:
+        return json.load(f)["weight"] * x
+
+
+@op(image=IMAGE, upload=True)
+def best(models: List[Artifact], x: int) -> float:
+    return max(evaluate.fn(model, x) for model in models)
+```
+
+```python
+from jobs import best, evaluate, train
+
+model = train.submit(0.1)
+print(evaluate.remote(model, 10))  # 2.0
+```
+
+The `train` run stores `model.json` with its artifacts.
+The `evaluate` job downloads it before the function starts, and `model.path` is the local copy.
+As with any `Invocation`, the two runs are linked with a `run` edge.
+
+### Several files
+
+A `List[Artifact]` parameter takes several, and one run gets them all:
+
+```python
+models = train.map([0.1, 0.2])
+print(best.remote(models, 10))  # 4.0
+```
+
+In a list with both, files come before folders.
+
+### Download to your machine
+
+A remote call returns the `Artifact` without downloading it. Call `download()` when you need the file:
+
+```python
+model = train.remote(0.1)
+path = model.download("./models")
+```
+
+The file goes to `./models/<run uuid>/`, so the models of several `train` runs can share `./models`.
+`download()` returns its local path, and sets `model.path` to it.
+
+See [Artifact](/docs/references/functions/op/#artifact) for the details, and [Invocations as arguments](/docs/references/functions/operation/#invocations-as-arguments) for the exact rules.

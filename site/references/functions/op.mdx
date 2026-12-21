@@ -1,7 +1,7 @@
 ---
 title: "Functions: op"
 sidebarTitle: "op"
-description: "The @op decorator and the Op object: accepted fields, type mapping, the result output, and how a function becomes a component."
+description: "The @op decorator and the Op object: accepted fields, type mapping, the outputs, and how a function becomes a component."
 label: "Beta · v2.23+"
 ---
 
@@ -28,6 +28,7 @@ Use it as `@op` or `@op(**fields)`.
 | `upload` | see [upload](#upload) |
 | `mount`, `symlink_mode` | see [mount](#mount) |
 | `build`, `queue`, `namespace`, `presets`, `cache`, `termination`, `plugins`, `hooks` | |
+| `schedule` | see [schedule](#schedule) |
 | `concurrency` | not a component field: see [concurrency](#concurrency) |
 
 `op` builds the component when the module is imported, so a definition error raises at import.
@@ -43,13 +44,13 @@ The job's container runs `polyaxon fn worker --ref <ref>`, so `container.command
 
 These raise `DefinitionError`:
 
-- `schedule` and `matrix`
+- `matrix`
 - `ports`, `service`, `plugins.sandbox` and `plugins.ssh`, which make a service
-- a class, an `async def` function, a generator
+- a class, a generator, an async generator
 - a nested function, a lambda, a method
 - `*args`, `**kwargs` and positional-only parameters
 - a function defined in a notebook cell or a REPL
-- a parameter named `result`, the output's name
+- a parameter named like an output, such as `result`
 
 ### upload
 
@@ -74,6 +75,13 @@ A value that isn't a bool raises `DefinitionError`.
 [`Operation.submit()`](/docs/references/functions/operation/#submit) uploads the mounts.
 In a pipeline, a run copies its mounts from the pipeline's upload instead: see [Mounts and nested calls](/docs/functions/shipping-code/#mounts-and-nested-calls).
 
+### schedule
+
+`schedule` takes a [cron](/docs/references/polyaxonfile/orchestration/schedules/cron/), [interval](/docs/references/polyaxonfile/orchestration/schedules/interval/) or [datetime](/docs/references/polyaxonfile/orchestration/schedules/datetime/) schedule, as a model or a dict.
+
+- `polyaxon run -f file.py:name` creates the schedule, and each execution is its own run. See [Run on a schedule](/docs/functions/running-functions/#run-on-a-schedule).
+- `Op(...)`, `remote()`, `submit()` and `map()` ignore it and run once.
+
 ### concurrency
 
 `concurrency` takes a positive int: how many of the runs the function's call owns run at once, not counting the call's own run.
@@ -85,7 +93,7 @@ The owner's `queue` also goes to the runs in its pipeline that don't set their o
 
 ## Types
 
-Each parameter becomes an input of the same name, and the return hint becomes the `result` output.
+Each parameter becomes an input of the same name, and the return hint becomes the `result` output, or one output per field of a [returned class](#named-outputs).
 
 | Annotation | IO type | Notes |
 |---|---|---|
@@ -94,8 +102,11 @@ Each parameter becomes an input of the same name, and the return hint becomes th
 | `list`, `list[X]`, `tuple`, `tuple[...]` | `list` | tuples come back as lists |
 | `Optional[X]`, `X \| None` | the type of `X` | optional |
 | `Any`, no hint | `any` | optional: any JSON value, `None` included |
+| `Artifact` | `artifacts` | a file or a folder; see [Artifact](#artifact) |
+| `List[Artifact]` | `artifacts` | parameters only: several files or folders |
 | `Literal[...]` | the values' type | validated against the values, which must all be one `str`, `int`, `float` or `bool` type |
 | another `Union` | `any` | optional only if it includes `None` |
+| a `NamedTuple`, a dataclass, a pydantic model | one output per field | return hint only; see [Named outputs](#named-outputs) |
 | `datetime`, `date`, `bytes`, `Annotated`, anything else | | `DefinitionError` |
 
 The type arguments of `dict`, `list` and `tuple` are checked with the same rules.
@@ -111,9 +122,36 @@ The default must be JSON, and a run that omits the argument gets it as written.
 
 Use `data: Optional[str] = None` for an argument every entry point can omit, and `data: str` for one that must hold a value.
 
+### Artifact
+
+```python
+class polyaxon.functions.Artifact(path)
+```
+
+A file or a folder that a function returns or takes.
+
+| Member | Description |
+|---|---|
+| `path` | the local path. On the result of a remote call, where it's stored, such as `<run uuid>/outputs/result/model.pt`, until `download()` |
+| `download(path_to=None)` | downloads the result of a remote call to `<path_to>/<run uuid>/`, and returns the local path, which `path` becomes. Without `path_to`, it goes to `/tmp/plx/archives/<run uuid>/`, as with `polyaxon ops artifacts`. One that's already local isn't copied |
+
+When a function returns one, the worker copies it to `outputs/result/` in the run's artifacts, unless it's already in the run's folder, and logs it as the run's `result` lineage.
+A field of a [returned class](#named-outputs) goes to `outputs/<field>/` instead, with the lineage `result__<field>`.
+The run fails with `SerializationError` if the path doesn't exist.
+It needs `plugins.collectArtifacts`: turning it off raises `DefinitionError`.
+
+When a function takes one, the job downloads it before the function starts, as an `artifacts` input with [`toInit`](/docs/references/polyaxonfile/specification/io/#toinit) does in a Polyaxonfile.
+If the file isn't there, the run fails with an `ArgumentError` that names the run that should have stored it.
+
+Pass the result of a remote call, its `Invocation`, or the [output](/docs/references/functions/operation/#invocations-as-arguments) that holds it. An `Artifact` that no run stored raises `ArgumentError`: upload local files with [`mount`](#mount).
+A list with files and folders reaches the function with the files first.
+
+`download()` blocks: in async code, use `await asyncio.to_thread(model.download)`.
+
 ## The result output
 
 The return hint becomes `result`, an optional output; `-> None` or no hint makes it `any`.
+For an [`Artifact`](#artifact), the value is its path in the artifacts store.
 After the function returns, the worker:
 
 1. Checks that the value is JSON and at most 1 MiB as JSON, or fails the run with `SerializationError`.
@@ -121,11 +159,38 @@ After the function returns, the worker:
    A value that doesn't fit fails the run with `SerializationError`, whose message names the expected and the actual type, never the value.
 3. Publishes it as the run's `result` output.
 
-Metrics the function logs appear in the outputs next to `result`; a metric named `result` replaces the return value.
+Metrics the function logs appear in the outputs next to `result`.
+A metric with an output's name can replace its value: the run keeps one of the two, depending on when the sidecar syncs.
+
+## Named outputs
+
+Return a `NamedTuple`, a dataclass or a pydantic model, and each field becomes an output of its own, typed as in [Types](#types):
+
+```python
+class Scores(NamedTuple):
+    loss: float
+    model: Artifact
+
+
+@op(image=IMAGE)
+def fit(lr: float) -> Scores:
+    ...
+    return Scores(loss, Artifact("model.pt"))
+```
+
+`fit` declares the outputs `loss` and `model`, and no `result`.
+
+- The class must take its fields as keywords, as these three do; another class raises `DefinitionError`. Fields that start with `_`, and `ClassVar`s, aren't outputs.
+- The worker checks each field as it checks `result`, then publishes them together. The 1 MiB limit is on all of them together.
+- `remote()`, `result()`, `attach()`, `map()` and `aio` give back the class, built again from the run's outputs. Its constructor runs again, so keep it a plain data container. If the outputs don't build it, they raise `InvocationError`.
+- A pydantic model with an `Artifact` field needs `model_config = ConfigDict(arbitrary_types_allowed=True)`.
+
+To pass one output to another function, see [Invocations as arguments](/docs/references/functions/operation/#invocations-as-arguments).
 
 ## The worker
 
 The job's container imports the function's module and calls the function with the run's inputs.
+An `async def` function runs under `asyncio.run`.
 
 - A remote call made while the worker imports the module raises `DefinitionError` instead of submitting a run: put top-level calls under `if __name__ == "__main__":`.
 - The worker re-runs every decorator in the module, so values a decorator reads at import, such as an environment variable for `image`, must be set in the job too.
@@ -141,18 +206,32 @@ What `@op` returns.
 
 | Member | Description |
 |---|---|
-| `Op(*args, **kwargs)` | calls the function locally, as a run; its remote calls join a pipeline, see [From a local call](/docs/references/functions/operation/#from-a-local-call) |
+| `Op(*args, **kwargs)` | calls the function locally, as a run; its remote calls join a pipeline, see [From a local call](/docs/references/functions/operation/#from-a-local-call). For an `async def` function, returns a coroutine, and the run starts when it's awaited |
 | `concurrency` | the `concurrency` value |
-| `fn` | the decorated function |
+| `fn` | the decorated function; `add.fn(2, 3)` calls it without recording a run |
 | `ref` | what the worker loads: `module:name`, or `path/to/script.py:name` for a script, relative to the code root or the working directory |
 | `component` | a copy of the function's `V1Component` |
 | `bind(*args, **kwargs)` | validates the arguments and returns an [`Operation`](/docs/references/functions/operation/); submits nothing |
 | `remote(*args, **kwargs)` | `bind(*args, **kwargs).remote()`: submits, waits, and returns the value |
 | `submit(*args, **kwargs)` | `bind(*args, **kwargs).submit()`: returns an [`Invocation`](/docs/references/functions/invocation/) |
 | `attach(run_uuid)` | the `Invocation` of an existing run; never resubmits |
+| `aio` | `remote()`, `submit()` and `attach()` for async code, see [aio](#aio) |
 | `map(*iterables, concurrency=8, return_exceptions=False)` | runs the function once per item, as one run, and returns the values in input order; see [map](#map) |
 
 `remote()`, `submit()` and `bind()` take exactly the function's arguments: the SDK adds no keyword of its own.
+
+### aio
+
+```python
+value = await add.aio.remote(2, b=3)
+invocation = await add.aio.submit(2, b=3)
+invocation = add.aio.attach(run_uuid)
+```
+
+The same calls as `remote()`, `submit()` and `attach()`, with the same values and errors, without blocking the event loop.
+`submit()` and `attach()` return an [`AsyncInvocation`](/docs/references/functions/invocation/#asyncinvocation).
+
+Their requests and uploads run in the event loop's default thread pool, which limits how many run at once; waiting between two polls uses no thread.
 
 ### map
 
@@ -162,7 +241,7 @@ square.map(range(4))  # [0, 1, 4, 9]
 ```
 
 - Each iterable gives one positional argument, paired by position. A single iterable passes each item whole.
-- Iterables of different lengths, items that don't bind, an `Invocation` item, or a `concurrency` that isn't a positive int raise `ArgumentError` before anything is submitted.
+- Iterables of different lengths, items that don't bind, an `Invocation`, an `AsyncInvocation` or one of their `outputs` as an item, or a `concurrency` that isn't a positive int raise `ArgumentError` before anything is submitted.
 - No items return `[]` and submit nothing.
 - The run is a `matrix` with a `mapping` of the items, and one run per item. Called from a function, it joins that function's pipeline as one of its calls. The items reach the runs as sent, as `remote()` arguments do.
 - `concurrency` is how many of its runs run at once.

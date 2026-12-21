@@ -7,6 +7,7 @@ label: "Beta · v2.23+"
 
 An `Invocation` is a handle on a submitted run.
 `Op.submit()` and `Operation.submit()` return one, and `Op.attach(run_uuid)` returns one for an existing run, from any process.
+In async code, [`Op.aio`](/docs/references/functions/op/#aio) gives an [`AsyncInvocation`](#asyncinvocation).
 Waiting on an invocation never resubmits its run.
 
 ## Invocation
@@ -19,6 +20,7 @@ class polyaxon.functions.Invocation
 |---|---|
 | `uuid` | the run's UUID |
 | `client` | the run's [`RunClient`](/docs/references/python-library/run-client/) |
+| `outputs` | its outputs, one attribute each, to pass one to another function: `inv.outputs.loss` |
 | `status()` | the run's last status |
 | `wait(timeout=None)` | waits for a final status and returns it |
 | `result(timeout=None)` | waits, then returns the function's value or raises its failure |
@@ -41,7 +43,7 @@ When it passes, `wait()` raises `WaitTimeout`, whose `status` is the last status
 
 | Final status | Result |
 |---|---|
-| succeeded | returns the run's `result` output, `None` when the function returned `None` |
+| succeeded | returns the run's `result` output, `None` when the function returned `None`. A function declared `-> Artifact` gives an [`Artifact`](/docs/references/functions/op/#artifact), which isn't downloaded yet. A function with [named outputs](/docs/references/functions/op/#named-outputs) gives its class, built from them |
 | failed, with an exception from the function | raises `InvocationFailed` with `remote_type` set to the exception's type name |
 | failed for another reason, such as a timeout or a failed upload | raises `InvocationFailed` with `remote_type=None` |
 | stopped | raises `InvocationStopped` |
@@ -57,3 +59,22 @@ See [Errors](/docs/references/functions/errors/).
 `cancel()` stops the invocation's run.
 If that run owns calls, Polyaxon then stops its unfinished calls, as it does whenever such a run finishes.
 Cancelling a child doesn't stop the runs it created: they belong to the outermost run.
+
+## AsyncInvocation
+
+```python
+class polyaxon.functions.AsyncInvocation
+```
+
+`await op.aio.submit()` returns one, and so does `op.aio.attach(run_uuid)`.
+It has the members of `Invocation`, with the same values and errors; `status()`, `wait()`, `result()` and `cancel()` are awaited:
+
+```python
+invocation = await add.aio.submit(2, b=3)
+print(await invocation.result(timeout=600))
+```
+
+- `client` is the run's `RunClient`, whose calls block. [`AsyncRunClient(run_uuid=invocation.uuid)`](/docs/references/python-library/run-client/) has awaitable ones.
+- Cancelling an `await` doesn't stop the run; `await invocation.cancel()` does.
+- `timeout` is checked between requests, as in `Invocation`. For a hard limit, use `asyncio.wait_for(invocation.result(), 600)`.
+- As an argument, it works in `.aio` calls. A blocking call raises `ArgumentError`.

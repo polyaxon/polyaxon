@@ -38,11 +38,18 @@ Each value is stored as a `verbatim` param, so the platform doesn't render or tr
 
 ### Invocations as arguments
 
-An [`Invocation`](/docs/references/functions/invocation/) argument passes that run's `result`:
+An [`Invocation`](/docs/references/functions/invocation/) argument passes that run's `result`, and one of its `outputs` passes that output:
 
-- `bind` waits for the run, and raises its failure unless it succeeded.
+```python
+scores = fit.submit(0.01)
+evaluate.remote(scores.outputs.model)
+```
+
+- `bind` waits for the run once the other arguments are valid, and raises its failure unless it succeeded.
+  [`op.aio`](/docs/references/functions/op/#aio) awaits it instead, and takes an `AsyncInvocation` too.
 - The value is validated like any other argument.
-- The param references the run's `result` output, so the platform fills it from that run and links the two runs with a `run` edge.
+- The param references that output, so the platform fills it from that run and links the two runs with a `run` edge.
+- A function with [named outputs](/docs/references/functions/op/#named-outputs) has no `result`: passing its `Invocation` raises `ArgumentError`.
 
 ## submit()
 
@@ -97,8 +104,8 @@ If the upload fails, the call raises `SourceError`, and later remote calls raise
 The run isn't marked failed: the function can catch the error and return.
 A mount whose source is absolute or outside the folder where you start Python isn't uploaded, and remote calls raise `SourceError`.
 
-When the function returns, its value is logged as `result`.
-Arguments and a result that aren't JSON, or are over the 1 MiB inline limit, are left out.
+When the function returns, its value is logged as `result`, or each field of a [returned class](/docs/references/functions/op/#named-outputs) as an output of its own.
+Arguments and outputs that aren't JSON, or are over the 1 MiB inline limit, are left out.
 Before the run's status is set, its tracking logs are uploaded.
 
 The pipeline stays open while any function called locally runs in the process:
@@ -107,6 +114,7 @@ The pipeline stays open while any function called locally runs in the process:
 - If the first call raises or is interrupted with Ctrl-C, its run fails or stops at once, and Polyaxon stops the pipeline's unfinished runs.
   Remote calls from local calls still running then raise `PipelineError`.
 - Otherwise, the run succeeds when the last local call ends, and Polyaxon stops the pipeline's unfinished runs.
+  A remote call that's still being submitted raises `PipelineError`.
 - If that status can't be written, after two retries on server errors, the call that returned raises `PipelineError` with the run's `run_uuid`: stop that run to end the pipeline.
   A call that is already raising keeps its error, and the SDK logs a warning.
 

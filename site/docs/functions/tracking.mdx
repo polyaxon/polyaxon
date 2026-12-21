@@ -30,7 +30,7 @@ def train(epochs: int) -> float:
 
 Try `train.remote(3)` and open the run in the dashboard. The loss chart shows all three values, `0.5`, `0.25` and `0.125`. Under outputs, you'll see the last `loss` and the function's return value, `result`. Both are `0.125` in this example.
 
-Reserve the name `result` for the return value. A metric with that name can overwrite it.
+Keep metric names apart from output names such as `result`. When they match, the run keeps one of the two values, depending on when the sidecar syncs.
 
 Code shared with jobs that aren't functions can call `tracking.get_or_create_run()`.
 Inside a function it returns the worker's run; in another in-cluster job it starts tracking for that job's run:
