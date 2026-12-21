@@ -1,7 +1,6 @@
 ---
 title: "Release notes for v2.23"
 description: "Polyaxon release notes, migrations, and deprecation notes for v2.23.x."
-wip: true
 author: Polyaxon
 ---
 
@@ -9,15 +8,35 @@ author: Polyaxon
 
 ### Core
 
- * **New**: Add composable Python and TypeScript interfaces to specify logic, hardware, and execution through programmatic primitives.
+ * **New**: Add composable Python interface to specify logic, hardware, and execution through programmatic primitives.
  * **Beta**: Add `@op` to run Python functions as Polyaxon jobs: remote calls, results passed between functions, and functions that call other functions in one pipeline. See [Functions](/docs/functions/overview/).
- * **New**: Add reusable replica groups for heterogeneous services.
- * **New**: Allow users to set timezones.
-
-### Traceml
-
- * **New**: Add optional TPU resource monitoring.
+ * **New**: Run Python definitions with `-f file.py:name` and `pathRef`, the same as YAML and JSON.
+ * **New**: Add `symlinkMode` to the Polyaxonfile to set how uploads treat symlinks.
+ * **Enhancement**: Faster scheduling of runs whose upload is approved while they compile, they no longer wait for the reconciler to be queued.
+ * **Fix**: Restarted runs and pipeline children keep files uploaded with `mount`.
+ * **Fix**: `polyaxon run -o` uploads and approves runs instead of leaving them pending.
+ * **Fix**: Stopping a run while the scheduler prepares it is no longer lost.
+ * **Fix**: Core queues runs up to its max concurrency instead of stopping at half.
+ * **Fix**: Runs that depend on several cached copies of the same run resolve all their values.
+ * **Fix**: Race condition where overlapping updates that merge a run's inputs, outputs or tags lost one of the changes.
+ * **Fix**: Inputs of type `datetime` accept values with a time.
+ * **Fix**: Waiting for a run's status retries on temporary server errors.
+ * **Fix**: `polyaxon ops artifacts --no-untar` works for lineage downloads.
+ * **Fix**: Sorting runs by a key with special characters no longer returns a server error.
+ * **Breaking**: The run cache is now opt-in. DAG and matrix runs reuse earlier results only when their `cache` section sets `disable: false`.
+ * **Breaking**: Remove `-pm/--python-module` from `polyaxon run` and `polyaxon check`, use `-f file.py:name`.
+ * **Security**: Stop the API from reading files or importing Python modules named in submitted content.
+ * **Security**: Prevent archive links from escaping the extraction directory on Python 3.9 to 3.11.
 
 ### UI
 
- * **fix**: Regression in copy token button's tooltip.
+ * **Enhancement**: Group the run sidebar links by scope.
+ * **Fix**: Regression in copy token button's tooltip.
+
+### Commercial
+
+ * **Enhancement**: Throttle sign-in, signup, password reset and trial requests in their own `auth_login` and `auth_email` [rate limit](/docs/setup/platform/enterprise-control-plane/#rate-limits) scopes.
+ * **Enhancement**: Add `gateway.throttle.numProxies` to count anonymous requests per client IP behind load balancers.
+ * **Enhancement**: Auth endpoints reject malformed requests with HTTP 400 instead of a server error.
+ * **Fix**: SAML login returns HTTP 404 when the provider is not configured.
+ * **Security**: Fix CVE issues.

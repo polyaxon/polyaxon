@@ -130,6 +130,8 @@ gateway:
 | `impersonate` | 500 | per minute | Run impersonation tokens |
 | `agent` | 500 | per minute | Agent sync, reconcile, status and state |
 | `auth` | 20 | per second | Authentication checks for proxied requests |
+| `auth_login` | 20 | per minute | Sign-in, signup and password reset confirmation |
+| `auth_email` | 2 | per minute | Password reset and trial requests, which send emails |
 | `anon` | 20 | per minute | Unauthenticated requests |
 | `checks` | 10 | per minute | Health and status checks |
 
@@ -139,3 +141,16 @@ Without the [shared cache](/docs/setup/platform/redis-ha/#shared-cache), each AP
 Changing a value updates the platform config and restarts the API pods.
 
 > Requires Polyaxon v2.20 or later. The `run_create` scope requires v2.21 or later.
+
+### Client IP behind load balancers
+
+The API reads the client IP of anonymous requests from the `X-Forwarded-For` header, which clients can also set themselves.
+Set `gateway.throttle.numProxies` to the number of addresses your load balancers append to that header, for example `2` behind a Google Cloud load balancer:
+
+```yaml
+gateway:
+  throttle:
+    numProxies: 2
+```
+
+Without it, each distinct header value is counted separately. The value applies to every limit counted per IP: one that's too low counts all clients as the load balancer, and one that's too high lets clients choose their own count again.
