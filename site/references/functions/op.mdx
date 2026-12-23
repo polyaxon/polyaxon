@@ -160,7 +160,7 @@ After the function returns, the worker:
 3. Publishes it as the run's `result` output.
 
 Metrics the function logs appear in the outputs next to `result`.
-A metric with an output's name can replace its value: the run keeps one of the two, depending on when the sidecar syncs.
+A metric with an output's name can replace the returned value, as it does for `tracking.log_outputs` in any job. Use different names.
 
 ## Named outputs
 

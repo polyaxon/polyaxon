@@ -12,6 +12,7 @@ author: Polyaxon
  * **Beta**: Add `@op` to run Python functions as Polyaxon jobs: remote calls, results passed between functions, and functions that call other functions in one pipeline. See [Functions](/docs/functions/overview/).
  * **New**: Run Python definitions with `-f file.py:name` and `pathRef`, the same as YAML and JSON.
  * **New**: Add `symlinkMode` to the Polyaxonfile to set how uploads treat symlinks.
+ * **New**: Add `disk` and `shm` to the `resources` shortcut, to set a run's temporary disk space and to size or disable `/dev/shm`. `plugins.shm` still works and is deprecated. See [resources](/docs/references/polyaxonfile/specification/shortcuts/#resources).
  * **Enhancement**: Faster scheduling of runs whose upload is approved while they compile, they no longer wait for the reconciler to be queued.
  * **Fix**: Restarted runs and pipeline children keep files uploaded with `mount`.
  * **Fix**: `polyaxon run -o` uploads and approves runs instead of leaving them pending.
@@ -23,6 +24,7 @@ author: Polyaxon
  * **Fix**: Waiting for a run's status retries on temporary server errors.
  * **Fix**: `polyaxon ops artifacts --no-untar` works for lineage downloads.
  * **Fix**: Sorting runs by a key with special characters no longer returns a server error.
+ * **Fix**: Resetting the metadata of a DAG no longer hides its graph, timeline and runs table.
  * **Breaking**: The run cache is now opt-in. DAG and matrix runs reuse earlier results only when their `cache` section sets `enable: true`. `cache.disable` still works and is deprecated.
  * **Breaking**: Remove `-pm/--python-module` from `polyaxon run` and `polyaxon check`, use `-f file.py:name`.
  * **Security**: Stop the API from reading files or importing Python modules named in submitted content.
@@ -30,8 +32,11 @@ author: Polyaxon
 
 ### UI
 
+ * **New**: Create runs from a form. One **New run** page replaces the job, service, matrix, DAG and schedule pages, with a tab to switch to YAML.
+ * **New**: Run a component version from the **New run** page: pick it from a table and fill in its params. See [Component hub](/docs/registry/component-hub/overview/#usage).
  * **Enhancement**: Group the run sidebar links by scope.
  * **Fix**: Regression in copy token button's tooltip.
+ * **Fix**: Opening a form with tags no longer moves the cursor to the tags input.
 
 ### Commercial
 
@@ -39,4 +44,5 @@ author: Polyaxon
  * **Enhancement**: Add `gateway.throttle.numProxies` to count anonymous requests per client IP behind load balancers.
  * **Enhancement**: Auth endpoints reject malformed requests with HTTP 400 instead of a server error.
  * **Fix**: SAML login returns HTTP 404 when the provider is not configured.
+ * **Fix**: Queue quotas on custom resources, such as TPUs, no longer miscount runs that also set `ephemeral-storage`.
  * **Security**: Fix CVE issues.

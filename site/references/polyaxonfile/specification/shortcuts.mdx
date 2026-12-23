@@ -172,22 +172,33 @@ Entries merge by name with the container's existing `env`, following the layer's
 
 > **Note**: Available in Polyaxon 2.18.0 and later.
 
-A mapping of resource names to values, lowered to the main container's `requests`
-and `limits`. Keys are `cpu`, `memory`, `gpu` (lowered to `nvidia.com/gpu`, which is
-not accepted as a key), or another resource name containing `/`, such as
-`google.com/tpu`.
+A mapping of resource names to values. Each key translates to a Kubernetes resource
+in the main container's `requests` and `limits`, except `shm`:
+
+| Key | Translates to | Since |
+|---|---|---|
+| `cpu` | `cpu` | 2.18.0 |
+| `memory` | `memory` | 2.18.0 |
+| `gpu` | `nvidia.com/gpu` | 2.18.0 |
+| `disk` | `ephemeral-storage` | 2.23.0 |
+| `shm` | The `/dev/shm` volume and its `sizeLimit` | 2.23.0 |
+| A name with `/`, such as `google.com/tpu` | The same name | 2.18.0 |
+
+`nvidia.com/gpu` and `ephemeral-storage` are not accepted as keys.
 
 ```yaml
 resources:
   cpu: "1..2"
   memory: 4Gi..8Gi
   gpu: 1
+  disk: 50Gi..100Gi
+  shm: 2Gi
 ```
 
-Values take four forms:
+`shm` takes one size. The other values take four forms:
 
- * `N`: a request for `cpu` and `memory`; a request and an equal limit for `gpu`
-   and other accelerators.
+ * `N`: a request for `cpu`, `memory` and `disk`; a request and an equal limit for
+   `gpu` and other accelerators.
  * `N..`: a request.
  * `..M`: a limit.
  * `N..M`: a request and a limit.
@@ -195,6 +206,35 @@ Values take four forms:
 Values use Kubernetes units, for example `500m` CPU or `512Mi` memory. Templates and
 other quantities stay in `container.resources`. Under the merge strategies, a request
 or limit you do not set keeps its inherited value.
+
+#### disk
+
+Temporary space on the node's local disk. It covers what the container writes to its
+own filesystem, its logs, and disk-backed `emptyDir` volumes, so it needs no volume
+or path. The space is deleted with the pod: use a
+[connection](/docs/setup/connections/overview/) to keep files.
+
+With `disk: 50Gi..100Gi`, Kubernetes schedules the pod on a node with 50Gi of
+unreserved disk, and can evict it if it uses more than 100Gi. `disk: 50Gi` sets only
+the request.
+
+#### shm
+
+The maximum size of the shared memory volume at `/dev/shm`, which tools such as PyTorch
+data loaders use to exchange data between processes. The volume is on by default:
+
+ * Not set: `/dev/shm` can grow to the pod's memory limit or the node's allocatable
+   memory, whichever is smaller.
+ * A size such as `2Gi`: a lower maximum. A size that is too low can cause bus errors
+   in PyTorch data loaders.
+ * `0`: no volume. `/dev/shm` keeps the container's default size, usually 64MB. Use it
+   to mount your own volume at `/dev/shm`.
+
+Files in `/dev/shm` count toward the memory limit. A size does not reserve any memory.
+
+`shm` replaces the deprecated
+[`plugins.shm`](/docs/references/polyaxonfile/specification/plugins/#shm), and is used
+when both are set.
 
 ### environment
 

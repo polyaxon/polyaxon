@@ -35,8 +35,6 @@ Save this as `miles.yaml`. It uses the published `radixark/miles:latest` image a
 
 ```yaml
 name: miles-qwen3-post-training
-plugins:
-  shm: true
 connections: [miles-data]
 container:
   image: radixark/miles:latest
@@ -65,8 +63,6 @@ resources:
 version: 1.1
 kind: component
 name: miles-qwen3-post-training
-plugins:
-  shm: true
 run:
   kind: job
   connections: [miles-data]
@@ -94,7 +90,7 @@ run:
 
 </LangTabs>
 
-Apply CPU and memory requests appropriate to the selected GPU node through the component or a [preset](/docs/scheduling/scheduling-presets/overview). The [shared-memory plugin](/docs/references/polyaxonfile/specification/plugins) mounts `/dev/shm`; shared memory still counts toward the pod's memory usage, so include Ray and NCCL requirements in that budget.
+Apply CPU and memory requests appropriate to the selected GPU node through the component or a [preset](/docs/scheduling/scheduling-presets/overview). Polyaxon mounts [shared memory](/docs/references/polyaxonfile/specification/shortcuts/#shm) at `/dev/shm` by default; it still counts toward the pod's memory usage, so include Ray and NCCL requirements in that budget.
 
 Submit the operation and open its dashboard:
 
