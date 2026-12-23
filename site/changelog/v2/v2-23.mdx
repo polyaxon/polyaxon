@@ -45,4 +45,5 @@ author: Polyaxon
  * **Enhancement**: Auth endpoints reject malformed requests with HTTP 400 instead of a server error.
  * **Fix**: SAML login returns HTTP 404 when the provider is not configured.
  * **Fix**: Queue quotas on custom resources, such as TPUs, no longer miscount runs that also set `ephemeral-storage`.
+ * **Fix**: Queue quotas count every replica of distributed runs. Runs that need more than their queue's quota now stay queued, so check your quotas before upgrading.
  * **Security**: Fix CVE issues.
