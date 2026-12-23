@@ -52,7 +52,7 @@ from polyaxon import k8s
 container = k8s.V1Container(
     name="job",
     image="busybox:1.28",
-    resources=k8s.V1ResourceRequirements(requests={"nvidia.com/gpu": "2"}),
+    resources=k8s.V1ResourceRequirements(limits={"nvidia.com/gpu": "2"}),
     command=['sh', '...']
 )
 ```
@@ -105,7 +105,7 @@ environment = V1Environment(node_selector={"cloud.google.com/gke-accelerator": "
 container = k8s.V1Container(
     name="job",
     image="busybox:1.28",
-    resources=k8s.V1ResourceRequirements(requests={"nvidia.com/gpu": "2"}),
+    resources=k8s.V1ResourceRequirements(limits={"nvidia.com/gpu": "2"}),
     command=['sh', '...']
 )
 ```
@@ -114,9 +114,9 @@ container = k8s.V1Container(
 
 ## Using TPUs
 
-To use [TPUs](https://cloud.google.com/tpu/docs/kubernetes-engine-setup) for your Polyaxon workload on GKE,
-you just need to set the TPU limits/requests on the container resources section, similar to Kubernetes,
-additionally you need to set the required annotations on the [environment section](/docs/references/polyaxonfile/specification/environment/).
+To use [TPUs](https://cloud.google.com/kubernetes-engine/docs/concepts/tpus) for your Polyaxon workload on GKE,
+request `google.com/tpu` in the resources section, and select the TPU type and topology with a node selector
+in the [environment section](/docs/references/polyaxonfile/specification/environment/).
 
 <LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
 
@@ -125,10 +125,11 @@ additionally you need to set the required annotations on the [environment sectio
 ```yaml
 ...
 environment:
-  annotations:
-    tf-version.cloud-tpus.google.com: "1.12"
+  nodeSelector:
+    cloud.google.com/gke-tpu-accelerator: tpu-v5-lite-podslice
+    cloud.google.com/gke-tpu-topology: 2x2
 resources:
-  cloud-tpus.google.com/v2: 8
+  google.com/tpu: 4
 ```
 
 </Tab>
@@ -140,13 +141,14 @@ resources:
 run:
   kind: job
   environment:
-    annotations:
-      tf-version.cloud-tpus.google.com: "1.12"
+    nodeSelector:
+      cloud.google.com/gke-tpu-accelerator: tpu-v5-lite-podslice
+      cloud.google.com/gke-tpu-topology: 2x2
   container:
     ...
     resources:
       limits:
-        cloud-tpus.google.com/v2: "8"
+        google.com/tpu: "4"
 ```
 
 </Tab>
@@ -159,14 +161,22 @@ In Python
 from polyaxon.schemas import V1Environment
 from polyaxon import k8s
 
-environment = V1Environment(annotations={"tf-version.cloud-tpus.google.com": "1.12"})
+environment = V1Environment(
+    node_selector={
+        "cloud.google.com/gke-tpu-accelerator": "tpu-v5-lite-podslice",
+        "cloud.google.com/gke-tpu-topology": "2x2",
+    }
+)
 container = k8s.V1Container(
     name="job",
     image="busybox:1.28",
-    resources=k8s.V1ResourceRequirements(limits={"cloud-tpus.google.com/v2": "8"}),
+    resources=k8s.V1ResourceRequirements(limits={"google.com/tpu": "4"}),
     command=['sh', '...']
 )
 ```
+
+The labels and the number of chips depend on your node pool.
+See [Google Cloud TPU](/integrations/accelerators/google-cloud-tpu/) for a complete example.
 
 ## Using other resources
 
