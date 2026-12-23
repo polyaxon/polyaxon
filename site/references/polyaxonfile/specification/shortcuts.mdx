@@ -65,6 +65,7 @@ Shortcuts apply in this order:
 | `env` | `run.container.env` | 2.18.0 |
 | `resources` | `run.container.resources` | 2.18.0 |
 | `environment`, `init`, `connections`, `sidecars`, `volumes` | `run.<same name>` | 2.18.0 |
+| `kubernetes` | `run.kubernetes` | 2.23.0 |
 
 ### dag
 
@@ -236,15 +237,18 @@ Files in `/dev/shm` count toward the memory limit. A size does not reserve any m
 [`plugins.shm`](/docs/references/polyaxonfile/specification/plugins/#shm), and is used
 when both are set.
 
-### environment
+### kubernetes / environment
 
 > **Note**: Available in Polyaxon 2.18.0 and later.
 
 An [environment](/docs/references/polyaxonfile/specification/environment/) section
 patched into `run.environment`. Literal values only, see [Limits](#limits).
 
+`kubernetes` and `environment` are two names for the same section, use one of them.
+`kubernetes` is available in Polyaxon 2.23.0 and later.
+
 ```yaml
-environment:
+environment:  # or kubernetes
   nodeSelector:
     node-pool: gpu
   serviceAccountName: trainer
@@ -364,7 +368,7 @@ after the files and the inline options.
  * Whole-field references such as `container: "{{ main }}"` are not supported for
    `container`, `sidecars`, or `volumes`, at the root or under `run`. Use templates
    inside the object instead, for example `container: {image: "{{ image }}"}`.
-   For `environment`, `init`, and `connections`, whole-field references stay under
-   `run`.
+   For `environment`, `kubernetes`, `init`, and `connections`, whole-field
+   references stay under `run`.
  * Sidecars or volumes with the same `name` but different content are both kept;
    Kubernetes then rejects the duplicate names.

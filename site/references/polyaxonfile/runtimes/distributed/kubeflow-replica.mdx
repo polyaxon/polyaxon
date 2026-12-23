@@ -16,6 +16,7 @@ TFJob/MPIJob/PytorchJob.
 - __Args__:
   - __replicas__: int
   - __environment__: [V1Environment](/docs/references/polyaxonfile/specification/environment/), optional
+  - __kubernetes__: [V1Kubernetes](/docs/references/polyaxonfile/specification/environment/), optional
   - __connections__: List[str], optional
   - __volumes__: List[[Kubernetes Volume](https://kubernetes.io/docs/concepts/storage/volumes/)],
     optional
@@ -32,7 +33,7 @@ TFJob/MPIJob/PytorchJob.
 ```yaml
 worker:
   replicas: 2
-  environment:
+  environment:  # or kubernetes
   connections:
   volumes:
   init:
@@ -50,7 +51,7 @@ from polyaxon.schemas import V1Environment, V1Init, V1KFReplica
 from polyaxon import k8s
 replica = V1KFReplica(
     replicas=2,
-    environment=V1Environment(...),
+    environment=V1Environment(...),  # or kubernetes=V1Kubernetes(...)
     connections=["connection-name1"],
     volumes=[k8s.V1Volume(...)],
     init=[V1Init(...)],
@@ -70,14 +71,17 @@ worker:
   replicas: 2
 ```
 
-### environment
+### kubernetes / environment
 
 Optional [environment section](/docs/references/polyaxonfile/specification/environment/),
 it provides a way to inject pod related information.
 
+`kubernetes` and `environment` are two names for the same section, use one of them.
+`kubernetes` is available in Polyaxon 2.23.0 and later.
+
 ```yaml
 worker:
-  environment:
+  environment:  # or kubernetes
     labels:
        key1: "label1"
        key2: "label2"

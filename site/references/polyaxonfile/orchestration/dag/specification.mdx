@@ -44,6 +44,7 @@ defines a DAG without a `run` section.
   - __operations__: List[[V1Operation](/docs/references/polyaxonfile/specification/operation/)]
   - __components__: List[[V1Component](/docs/references/polyaxonfile/specification/component/)], optional
   - __environment__: [V1Environment](/docs/references/polyaxonfile/specification/environment/), optional
+  - __kubernetes__: [V1Kubernetes](/docs/references/polyaxonfile/specification/environment/), optional
   - __connections__: List[str], optional
   - __volumes__: List[[Kubernetes Volume](https://kubernetes.io/docs/concepts/storage/volumes/)],
     optional
@@ -57,7 +58,7 @@ run:
   kind: dag
   operations:
   components:
-  environment:
+  environment:  # or kubernetes
   connections:
   volumes:
   concurrency:
@@ -72,7 +73,7 @@ from polyaxon import k8s
 dag = V1Dag(
     operations=[V1Operation(...)],
     components=[V1Component(...), V1Component(...)],
-    environment=V1Environment(...),
+    environment=V1Environment(...),  # or kubernetes=V1Kubernetes(...)
     connections=["connection-name1"],
     volumes=[k8s.V1Volume(...)],
 )
@@ -229,17 +230,20 @@ components:
         args: ['gsutil cat $0 | tee $1', "{{ url }}", "{{ outputs_path }}/{{ result }}"]
 ```
 
-### environment
+### kubernetes / environment
 
 Optional [environment section](/docs/references/polyaxonfile/specification/environment/),
 it provides a way to inject pod related information.
+
+`kubernetes` and `environment` are two names for the same section, use one of them.
+`kubernetes` is available in Polyaxon 2.23.0 and later.
 
 The environment definition will be passed to all children operations.
 
 ```yaml
 run:
   kind: dag
-  environment:
+  environment:  # or kubernetes
     labels:
       key1: "label1"
       key2: "label2"

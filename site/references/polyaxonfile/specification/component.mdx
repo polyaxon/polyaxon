@@ -63,6 +63,7 @@ the rest, such as `params`, `matrix`, `schedule`, references, and `runPatch`.
   - __env__: Dict[str, str], optional
   - __resources__: Dict[str, Union[str, int, float]], optional
   - __environment__: [V1Environment](/docs/references/polyaxonfile/specification/environment/), optional
+  - __kubernetes__: [V1Kubernetes](/docs/references/polyaxonfile/specification/environment/), optional
   - __init__: List[[V1Init](/docs/references/polyaxonfile/specification/init/)], optional
   - __connections__: List[str], optional
   - __sidecars__: List[[sidecar containers](/docs/references/polyaxonfile/specification/sidecars/)], optional
@@ -105,7 +106,7 @@ component:
   cmd:
   env:
   resources:
-  environment:
+  environment:  # or kubernetes
   init:
   connections:
   sidecars:

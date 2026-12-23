@@ -15,6 +15,7 @@ Dask replica is the specification for a Dask job, worker or scheduler.
 - __Args__:
   - __replicas__: str, optional int
   - __environment__: [V1Environment](/docs/references/polyaxonfile/specification/environment/), optional
+  - __kubernetes__: [V1Kubernetes](/docs/references/polyaxonfile/specification/environment/), optional
   - __connections__: List[str], optional
   - __volumes__: List[[Kubernetes Volume](https://kubernetes.io/docs/concepts/storage/volumes/)],
     optional
@@ -30,7 +31,7 @@ Dask replica is the specification for a Dask job, worker or scheduler.
 ```yaml
 head/worker:
   replicas:
-  environment:
+  environment:  # or kubernetes
   connections:
   volumes:
   init:
@@ -48,7 +49,7 @@ from polyaxon.schemas import V1Environment, V1Init, V1DaskReplica
 from polyaxon import k8s
 replica = V1DaskReplica(
     replicas=2,
-    environment=V1Environment(...),
+    environment=V1Environment(...),  # or kubernetes=V1Kubernetes(...)
     init=[V1Init(...)],
     sidecars=[k8s.V1Container(...)],
     container=k8s.V1Container(...),
@@ -66,14 +67,17 @@ executor:
   replicas: 2
 ```
 
-### environment
+### kubernetes / environment
 
 Optional [environment section](/docs/references/polyaxonfile/specification/environment/),
 it provides a way to inject pod related information into the replica (executor/driver).
 
+`kubernetes` and `environment` are two names for the same section, use one of them.
+`kubernetes` is available in Polyaxon 2.23.0 and later.
+
 ```yaml
 worker:
-  environment:
+  environment:  # or kubernetes
     labels:
        key1: "label1"
        key2: "label2"

@@ -13,6 +13,7 @@ author: Polyaxon
  * **New**: Run Python definitions with `-f file.py:name` and `pathRef`, the same as YAML and JSON.
  * **New**: Add `symlinkMode` to the Polyaxonfile to set how uploads treat symlinks.
  * **New**: Add `disk` and `shm` to the `resources` shortcut, to set a run's temporary disk space and to size or disable `/dev/shm`. `plugins.shm` still works and is deprecated. See [resources](/docs/references/polyaxonfile/specification/shortcuts/#resources).
+ * **New**: Add `kubernetes` as another name for the `environment` section in Polyaxonfiles, and `V1Kubernetes` for `V1Environment` in Python. The old names still work. See [Kubernetes / Environment](/docs/references/polyaxonfile/specification/environment/).
  * **Enhancement**: Faster scheduling of runs whose upload is approved while they compile, they no longer wait for the reconciler to be queued.
  * **Fix**: Restarted runs and pipeline children keep files uploaded with `mount`.
  * **Fix**: `polyaxon run -o` uploads and approves runs instead of leaving them pending.

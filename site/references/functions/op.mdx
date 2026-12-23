@@ -24,7 +24,7 @@ Use it as `@op` or `@op(**fields)`.
 | `image` | the container image; can't be combined with `container.image` |
 | `container` | a container spec for everything but `command`, `args`, and `workingDir` when there's a mount without `build` |
 | `env`, `resources` | the [container shortcuts](/docs/references/polyaxonfile/specification/component/) |
-| `environment`, `connections`, `volumes`, `sidecars`, `init` | |
+| `environment` or `kubernetes`, `connections`, `volumes`, `sidecars`, `init` | |
 | `upload` | see [upload](#upload) |
 | `mount`, `symlink_mode` | see [mount](#mount) |
 | `build`, `queue`, `namespace`, `presets`, `cache`, `termination`, `plugins`, `hooks` | |
