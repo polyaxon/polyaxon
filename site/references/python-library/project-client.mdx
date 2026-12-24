@@ -397,7 +397,8 @@ Tags multiple runs in the project.
 [Run API](/docs/references/api/#operation/TagRuns)
 
 - __Args__:
-  - __data__: Dict, required, must include 'uuids' and 'tags' fields.
+  - __uuids__: List[str] or V1Uuids, required, the runs to tag.
+  - __tags__: List[str], required, the tags to add.
 
 
 

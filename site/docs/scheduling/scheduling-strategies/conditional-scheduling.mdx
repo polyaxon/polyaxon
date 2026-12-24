@@ -14,13 +14,13 @@ Polyaxon will substitute all variable references in the environment, presets, an
 Conditional list of presets based on the value of some parameter value:
 
 ```yaml
-presets: {{ [preset1] if input_param == value_condition else list2 }}
+presets: ["{{ 'preset1' if input_param == value_condition else 'preset2' }}"]
 ```
 
 Parametrized list of presets:
 
 ```yaml
-presets: {{ input_param | list }}
+presets: ["{{ input_param }}"]
 ```
 
 ## Templating the queue section
@@ -28,19 +28,19 @@ presets: {{ input_param | list }}
 Conditional queue based on the value of some parameter value:
 
 ```yaml
-queue: {{ AGENT_X1/QUEUE_Y1 if input_param == value_condition else AGENT_2/QUEUE_2 }}
+queue: "{{ 'AGENT_X1/QUEUE_Y1' if input_param == value_condition else 'AGENT_2/QUEUE_2' }}"
 ```
 
 Parametrized agent and/or queue values:
 
 ```yaml
-queue: {{ agent_param }}/{{ queue_param }}
+queue: "{{ agent_param }}/{{ queue_param }}"
 ```
 
 Parametrized agent and queue:
 
 ```yaml
-queue: {{ fqn_queue_param }}
+queue: "{{ fqn_queue_param }}"
 ```
 
 

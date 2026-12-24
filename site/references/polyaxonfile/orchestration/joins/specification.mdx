@@ -72,10 +72,10 @@ joins = [
         params={
             "all_inputs": V1JoinParam(value="inputs"),
             "all_outputs": V1JoinParam(value="outputs"),
-            "run_artifact_paths": V1JoinParam(value="artifacts")
+            "run_artifact_paths": V1JoinParam(value="artifacts"),
             "uuids": V1JoinParam(value="globals.uuid"),
             "artifacts": V1JoinParam(
-                value={files: ["subpath/files", "subpath2/file2"]},
+                value={"files": ["subpath/files", "subpath2/file2"]},
                 to_init=True,
             ),
         }

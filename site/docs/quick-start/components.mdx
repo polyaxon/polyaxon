@@ -285,7 +285,7 @@ In this Python file you can see that we are importing some information from `pol
  * We are loading a Keras callback
 
 You can also see that this is a simple TF.Keras model and we have a small section where we use the `tracking` module to track information about the run.
-In this case `KerasCallback` and one line for getting a path for logging Tensorboard's outputs. Polyaxon will take care of archiving the assets, outputs,
+In this case `PolyaxonCallback` and one line for getting a path for logging Tensorboard's outputs. Polyaxon will take care of archiving the assets, outputs,
 logs to the artifacts store (NFS, S3, GCS, Azure, ... that was configured during the deployment) in an async way without impacting your model training.
 
 This module allows Polyaxon to track several information about the experiment,
@@ -397,7 +397,7 @@ This returns the logs for the last operation you executed. To fetch logs for a s
 
 ```bash
 export RUN_UUID=PASTE_RUN_UUID_HERE
-polyaxon ops logs -p quick-start -uuid $RUN_UUID
+polyaxon ops logs -p quick-start -uid $RUN_UUID
 ```
 
 ## Start another experiment with different params
@@ -405,7 +405,7 @@ polyaxon ops logs -p quick-start -uuid $RUN_UUID
 We can start another run based on the same component, but this time we will pass some more params to modify the default inputs' values:
 
 ```bash
-polyaxon run -p quick-start --url=https://raw.githubusercontent.com/polyaxon/polyaxon-quick-start/master/scheduling/experimentation/typed.yaml -P lr=0.005 -P epochs=8
+polyaxon run -p quick-start --url=https://raw.githubusercontent.com/polyaxon/polyaxon-quick-start/master/scheduling/experimentation/typed.yaml -P learning_rate=0.005 -P epochs=8
 ```
 
 

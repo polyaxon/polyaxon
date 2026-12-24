@@ -105,7 +105,7 @@ earlyStopping:
     value: 0.001
     optimization: minimize
   - kind: metric_early_stopping
-    metric: accuaracy
+    metric: accuracy
     value: 0.9
     optimization: maximize
 ```
@@ -115,8 +115,12 @@ earlyStopping:
 ```python
 from polyaxon.schemas import V1MetricEarlyStopping, V1Optimization
 early_stopping = [
-    V1MetricEarlyStopping(metric="loss", optimization=V1Optimization.MINIMIZE),
-    V1MetricEarlyStopping(metric="accuracy", optimization=V1Optimization.MAXIMIZE),
+    V1MetricEarlyStopping(
+        metric="loss", value=0.001, optimization=V1Optimization.MINIMIZE
+    ),
+    V1MetricEarlyStopping(
+        metric="accuracy", value=0.9, optimization=V1Optimization.MAXIMIZE
+    ),
 ]
 ```
 

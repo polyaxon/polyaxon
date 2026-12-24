@@ -164,7 +164,7 @@ Updates a run based on the data passed.
 
 
 ```python
-create(self, name=None, description=None, tags=None, content=None, managed_by=None, is_managed=None, pending=None, meta_info=None, *, image=None, cmd=None, env=None, cpu=None, memory=None, gpu=None, ports=None)
+create(self, name=None, description=None, tags=None, content=None, managed_by=None, is_managed=None, pending=None, meta_info=None, pipeline=None, upstream=None, *, image=None, cmd=None, env=None, cpu=None, memory=None, gpu=None, ports=None)
 ```
 
 
@@ -200,6 +200,9 @@ a `content` string must be a YAML/JSON mapping, it is never read as a path.
   - __managed_by__: ManagedBy, optional, service that manages the operation.
   - __pending__: str, to specify if the run is pending approval (requires human validation) or pending upload.
   - __meta_info__: dict, meta info to create the run with.
+  - __pipeline__: str, optional, uuid of the run that owns the pipeline.
+  - __upstream__: str, optional, uuid of the run that made the call,
+        linked to the new run with a `call` edge.
   - __image__: str, optional, shortcut for `container: {image: ...}`.
   - __cmd__: str or List[str], optional, shortcut for `cmd`,
         the lines run as one /bin/sh script with `set -e`.
@@ -722,7 +725,7 @@ Gets the run's artifact.
 
 
 ```python
-download_artifact_for_lineage(self, lineage, force=False, path_to=None)
+download_artifact_for_lineage(self, lineage, force=False, path_to=None, untar=True)
 ```
 
 
@@ -733,6 +736,8 @@ Downloads a run artifact given a lineage reference.
   - __lineage__: V1RunArtifact, the artifact lineage.
   - __path_to__: str, optional, path to download to.
   - __force__: bool, force reload the artifact.
+  - __untar__: bool, optional, default: true. Extract the folders and
+        archives of `dir`, `model` and `data` lineages.
 
 - __Returns__:
   str

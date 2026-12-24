@@ -1,7 +1,7 @@
 ---
 title: "Cache Specification"
 sidebarTitle: "Cache"
-description: "Polyaxon provides an opt-in cache layer to reuse run executions."
+description: "Polyaxon provides a cache layer to reuse run executions by default."
 ---
 
 ## V1Cache
@@ -43,7 +43,7 @@ from polyaxon.schemas import V1Cache
 cache = V1Cache(
   enable=True,
   ttl=3600,
-  io=['param1', 'param4']
+  io=['param1', 'param4'],
   sections=['init']
 )
 ```
@@ -64,7 +64,7 @@ cache:
 
 > **Deprecated**: Please use `enable` instead.
 
-`disable: false` is the same as `enable: true`.
+- __`disable__: false` is the same as `enable: true`.
 A `cache` section can set only one of the two fields.
 
 ### ttl

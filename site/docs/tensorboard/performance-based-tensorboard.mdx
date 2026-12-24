@@ -21,7 +21,7 @@ name: compare-top-experiments
 joins:
 - query: "kind:job, metrics.loss:<0.3, status:succeeded"
   sort: "metrics.loss"
-  limit: "5"
+  limit: 5
   params:
     uuids: {value: "globals.uuid"}
 hubRef: tensorboard:multi-run

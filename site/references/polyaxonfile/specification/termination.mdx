@@ -46,15 +46,13 @@ termination:
 ## Python usage
 
 ```python
-from polyaxon.schemas import V1Termination, V1Culling, V1ActivityProbe, V1ActivityProbeHttp
+from polyaxon.schemas import V1Termination
 termination = V1Termination(
     max_retries=1,
     ttl=1000,
     timeout=50,
-    culling=V1Culling(timeout=3600),
-    probe=V1ActivityProbe(
-        http=V1ActivityProbeHttp(path="/api/status", port=8888)
-    )
+    culling={"timeout": 3600},
+    probe={"http": {"path": "/api/status", "port": 8888}},
 )
 ```
 

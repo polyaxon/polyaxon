@@ -47,12 +47,13 @@ run:
 
 ```python
 from polyaxon.schemas import V1Environment, V1Init, V1RayCluster, V1RayReplica
+from polyaxon import k8s
 ray_cluster = V1RayCluster(
     connections=["connection-name1"],
     volumes=[k8s.V1Volume(...)],
     ray_version="2.5.0",
     head=V1RayReplica(...),
-    worker=V1RayReplica(...),
+    workers={"small-group": V1RayReplica(...)},
     enable_in_tree_autoscaling=True,
 )
 ```
