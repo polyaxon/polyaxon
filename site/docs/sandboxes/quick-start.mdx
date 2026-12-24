@@ -26,7 +26,7 @@ Requires Polyaxon 2.18.0 or later.
 
 To try a sandbox quickly, start one from an image:
 
-<Tabs items={["Python", "CLI"]}>
+<Tabs items={["Python", "CLI", "UI"]}>
 
 <Tab>
 
@@ -56,9 +56,15 @@ polyaxon run -p quick-start --sandbox --image python:3.12
 ```
 
 </Tab>
+
+<Tab>
+
+In Polyaxon 2.23.0 and later, open the create menu in the `quick-start` project and select **New run**. Enter `python:3.12` as the container image, turn on **Interactive access** and **Sandbox**, then select **Create run**.
+
+</Tab>
 </Tabs>
 
-`--sandbox` and `SandboxClient.create` enable `plugins.sandbox` on the run:
+`--sandbox`, `SandboxClient.create` and the **Sandbox** switch enable `plugins.sandbox` on the run:
 
 - A source without a runtime, such as an image alone, becomes a service.
 - A job is rejected, never converted to a service.

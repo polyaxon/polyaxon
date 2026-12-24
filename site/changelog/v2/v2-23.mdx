@@ -16,12 +16,15 @@ author: Polyaxon
  * **New**: Add `kubernetes` as another name for the `environment` section in Polyaxonfiles, and `V1Kubernetes` for `V1Environment` in Python. The old names still work. See [Kubernetes / Environment](/docs/references/polyaxonfile/specification/environment/).
  * **Enhancement**: Faster scheduling of runs whose upload is approved while they compile, they no longer wait for the reconciler to be queued.
  * **Fix**: Restarted runs and pipeline children keep files uploaded with `mount`.
+ * **Fix**: Uploading to a run's artifacts root, with a mount without a destination or `polyaxon ops upload`, no longer deletes the run's other files when the artifacts store is a volume.
  * **Fix**: `polyaxon run -o` uploads and approves runs instead of leaving them pending.
  * **Fix**: Stopping a run while the scheduler prepares it is no longer lost.
  * **Fix**: Core queues runs up to its max concurrency instead of stopping at half.
  * **Fix**: Runs that depend on several cached copies of the same run resolve all their values.
+ * **Fix**: A cache hit on a restarted or copied run reuses that run's results, not the results of its original.
  * **Fix**: Race condition where overlapping updates that merge a run's inputs, outputs or tags lost one of the changes.
  * **Fix**: Inputs of type `datetime` accept values with a time.
+ * **Fix**: The `ports` of a service accept params, e.g. `ports: ["{{ port }}"]`, and the URL of the service uses their values.
  * **Fix**: Waiting for a run's status retries on temporary server errors.
  * **Fix**: `polyaxon ops artifacts --no-untar` works for lineage downloads.
  * **Fix**: Sorting runs by a key with special characters no longer returns a server error.
@@ -35,6 +38,7 @@ author: Polyaxon
 
  * **New**: Create runs from a form. One **New run** page replaces the job, service, matrix, DAG and schedule pages, with a tab to switch to YAML.
  * **New**: Run a component version from the **New run** page: pick it from a table and fill in its params. See [Component hub](/docs/registry/component-hub/overview/#usage).
+ * **New**: Start a sandbox from the **New run** page, or add SSH or tmux to a run. See [Quick start](/docs/sandboxes/quick-start/#start-a-sandbox-without-a-polyaxonfile).
  * **Enhancement**: Group the run sidebar links by scope.
  * **Fix**: Regression in copy token button's tooltip.
  * **Fix**: Opening a form with tags no longer moves the cursor to the tags input.

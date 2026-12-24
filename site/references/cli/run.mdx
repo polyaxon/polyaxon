@@ -125,10 +125,10 @@ Options:
                                   before scheduling the run. Uploads to
                                   'uploads/' by default.
   -m, --mount TEXT                Mount local paths to run artifacts. Syntax:
-                                  './src:dest' or './src' (defaults to
-                                  'uploads/' destination). Can be specified
-                                  multiple times. Examples: -m ./code -m
-                                  ./data:datasets -m ./models:models
+                                  './src:dest' or './src' (defaults to the run's
+                                  artifacts root). Can be specified multiple
+                                  times. Examples: -m ./code -m ./data:datasets
+                                  -m ./models:models
   -u-from, --upload-from TEXT     The path to upload from relative the current
                                   location (or absolute path), Note that this
                                   must be a valid path, or the CLI will raise
