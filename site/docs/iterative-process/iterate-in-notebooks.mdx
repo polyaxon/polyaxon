@@ -1,12 +1,12 @@
 ---
 title: "Iterate in notebooks"
-description: "Notebooks Iteration - Become familiar with the ecosystem of Polyaxon tools with a top-level overview and useful links to get you started."
+description: "Start, stop, and resume a Jupyter notebook on Polyaxon, then use it to run and analyze experiments."
 ---
 
 ![notebooks](/images/concepts/dashboard/notebooks.webp)
 
 We previously learned how to create components and how to have more control over the scheduling process using operations.
-In this sections we will learn how to run components interactively inside a Jupyter notebook.
+In this section we will learn how to run components interactively inside a Jupyter notebook.
 
 > Same principle applies to running other interactive environments, e.g. vscode session, zeppelin, or any other service.
 
@@ -177,13 +177,13 @@ for suggestion in suggestions:
 
 Let's try to derive some insights from the experiments.
 
-Let get the top experiment:
+Let's get the top experiment:
 
 ```python
 from polyaxon.client import RunClient
 
 client = RunClient()
-run = client.list(sort="-metrics.loss", limit=1).results[0]
+run = client.list(sort="metrics.loss", limit=1).results[0]
 run_client = RunClient(run_uuid=run.uuid)
 run_client.refresh_data()
 print(run_client.get_inputs())
@@ -235,7 +235,7 @@ from polyaxon.client import RunClient
 client = RunClient()
 # This is an example of getting top 100 based on loss of all experiment
 # that have one of the tags experiment or examples
-hiplot_experiment = client.get_runs_as_hiplot(query="tags:experiment|examples", sort="-metrics.loss", limit=100)
+hiplot_experiment = client.get_runs_as_hiplot(query="tags:experiment|examples", sort="metrics.loss", limit=100)
 hiplot_experiment.display()
 ```
 

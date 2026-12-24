@@ -27,7 +27,7 @@ without the need to create your own volumes. Please see [polyaxon-nfs-provisione
 ## Prerequisites
 
 - Kubernetes >= 1.5.0
-- helm >= v2.5.0
+- Helm 3 or later
 
 
 ## Add polyaxon charts
@@ -42,7 +42,7 @@ helm repo update
 To install the chart with the release name `<RELEASE_NAME>`:
 
 ```bash
-helm install --name=<RELEASE_NAME> --namespace=<NAMESPACE> polyaxon/polyaxon
+helm install <RELEASE_NAME> polyaxon/polyaxon --namespace=<NAMESPACE>
 ```
 
 Please do not use the `--wait` flag, otherwise the deployment will not succeed.
@@ -59,13 +59,7 @@ The [configuration](#configuration) section lists the parameters that can be con
 To uninstall/delete the `<RELEASE_NAME>` deployment:
 
 ```bash
-helm delete <RELEASE_NAME>
-```
-
-or with `--purge` flag
-
-```bash
-helm delete <RELEASE_NAME> --purge
+helm delete <RELEASE_NAME> --namespace=<NAMESPACE>
 ```
 
 The command removes all the Kubernetes components associated with the chart and deletes the release.
@@ -78,10 +72,10 @@ The command removes all the Kubernetes components associated with the chart and 
 kubectl delete job ...
 ```
 
-> **Note**: You can delete the chart and skip the cleaning the hooks
+> **Note**: You can delete the chart and skip the cleaning hooks
 
 ```bash
-helm del --purge  <RELEASE_NAME>  --no-hooks
+helm delete <RELEASE_NAME> --namespace=<NAMESPACE> --no-hooks
 ```
 
 This can be particularly useful if your deployment is not working, because the hooks will most probably fail.
@@ -91,16 +85,15 @@ This can be particularly useful if your deployment is not working, because the h
 Specify each parameter using the `--set key=value[,key=value]` argument to `helm install`. For example:
 
 ```bash
-helm install --name=<RELEASE_NAME> \
-    --namespace=<NAMESPACE>\
-    --set persistence.enabled=false,email.host=email \
-    polyaxon
+helm install <RELEASE_NAME> polyaxon/polyaxon \
+    --namespace=<NAMESPACE> \
+    --set persistence.enabled=false,email.host=email
 ```
 
 Alternatively, a YAML file that specifies the values for the above parameters can be provided while installing the chart. For example:
 
 ```bash
-helm install --name my-release -f values.yaml polyaxon
+helm install my-release polyaxon/polyaxon --namespace=<NAMESPACE> -f values.yaml
 ```
 
 ## DeploymentType
@@ -302,7 +295,7 @@ dns:
 ### Time zone
 
 To set a different time zone for application (convenient for the dashboard and admin interface)
-you can can provide a [valid time zone value](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones)
+you can provide a [valid time zone value](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones)
 
 
 | Parameter | Description         | Default

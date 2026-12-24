@@ -21,9 +21,10 @@ Here's an example of using dynamic provisioning:
 
 ```yaml
 postgresql:
-  persistence:
-    enabled: true
-    size: 5Gi
+  primary:
+    persistence:
+      enabled: true
+      size: 5Gi
 ```
 
 Using this configuration, the volume will be provisioned dynamically,
@@ -33,7 +34,7 @@ based on default storage class defined in your cluster.
 
 In case you want to have more control where and how the persistence claims is created,
 and should not be managed by the chart,
-you need to define a PVC and assign it to the `persistence.existingClaim`.
+you need to define a PVC and assign it to `primary.persistence.existingClaim`.
 
  1. Create the PersistentVolume
  2. Create the PersistentVolumeClaim
@@ -41,9 +42,10 @@ you need to define a PVC and assign it to the `persistence.existingClaim`.
 
     ```yaml
     postgresql:
-      persistence:
-        enabled: true
-        existingClaim: myClaimName
+      primary:
+        persistence:
+          enabled: true
+          existingClaim: myClaimName
     ```
 
 ## External PostgreSQL

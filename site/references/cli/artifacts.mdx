@@ -20,13 +20,13 @@ Options:
 Commands:
   copy       Copy an artifact version.
   dashboard  Open this artifact version's dashboard details in browser.
-  delete     Delete a artifact version.
+  delete     Delete an artifact version.
   get        Get info for an artifact version by name.
   ls         List artifact versions by owner or owner/artifact.
   pull       Package and download an artifact version or many artifact...
   push       Push local packaged artifact version or multiple artifact...
   register   Register a new artifact version.
-  stage      Update stage for a artifact version.
+  stage      Update stage for an artifact version.
   stages     List stages information for an artifact version by name,...
   transfer   Transfer the version to a destination project under the same...
   update     Update artifact version.
@@ -86,7 +86,7 @@ Options:
   --tags TEXT           Tags of the version (comma separated values).
   --content TEXT        Additional content/metadata (Json object) to save with
                         the artifact version.
-  --run-uid TEXT        The run to promote as a artifact version.
+  --run-uid TEXT        The run to promote as an artifact version.
   --artifacts TEXT      The artifacts to link to this artifact version.
   --connection TEXT     The connection to link to this artifact version.
   --force               Flag to force register if the version already exists.
@@ -188,8 +188,11 @@ Options:
 ```bash
 Usage: polyaxon artifacts delete [OPTIONS]
 
-  Delete a artifact version.  $ polyaxon artifacts delete  # delete `latest`
-  in current project
+  Delete an artifact version.
+
+  Examples:
+
+  $ polyaxon artifacts delete  # delete `latest` in current project
 
   $ polyaxon artifacts delete --project=my-project --version=test-version
 
@@ -241,7 +244,7 @@ Options:
 ```bash
 Usage: polyaxon artifacts stage [OPTIONS]
 
-  Update stage for a artifact version.
+  Update stage for an artifact version.
 
   Uses /docs/references/cli/cache/#caching
 

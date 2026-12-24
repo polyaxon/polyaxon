@@ -1,12 +1,12 @@
 ---
 title: "Batch scoring"
-description: "Batch scoring - Become familiar with the ecosystem of Polyaxon tools with a top-level overview and useful links to get you started."
+description: "Run a trained model as a batch scoring job on Polyaxon, once or on a schedule."
 ---
 
 ## Overview
 
 In the previous guide we trained several models. In this section we will demonstrate how to deploy a batch scoring job.
-This type of jobs can be used for batch inference or data processing workloads,
+This type of job can be used for batch inference or data processing workloads,
 it can be used also for running ML models using a variety of frameworks such as: PyTorch, ONNX, scikit-learn, XGBoost, TensorFlow (if not using SavedModels), etc.
 
 All code and manifests used in this tutorial can be found in this [github repo](https://github.com/polyaxon/polyaxon-ml-serving).
@@ -160,7 +160,7 @@ We also logged the artifacts reference to the lineage tab:
 
 ## Running the job on schedule
 
-You can put the job on schedule to perform scoring following eveytime the data is expected to change or following when the inputs CSV file is generated.
+You can put the job on schedule to perform scoring every time the data is expected to change or when the input CSV file is generated.
 
 To run the job every Monday you can save and run the following polyaxonfile:
 
