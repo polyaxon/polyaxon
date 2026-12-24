@@ -5,7 +5,6 @@
     "horovod",
     "kubeflow",
     "mpijob",
-    "mxnetjob",
     "pytorchjob",
     "rapids",
     "raycluster",

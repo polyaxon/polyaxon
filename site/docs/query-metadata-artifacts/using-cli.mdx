@@ -110,10 +110,10 @@ polyaxon ops pull -uid 8aac02e3a62a4f0aaa257c59da5eab80 --no-artifacts
 polyaxon ops pull -uid 8aac02e3a62a4f0aaa257c59da5eab80
 ```
 
-## Pulling metadata and artifacts for all the top runs
+## Pulling metadata and artifacts for several runs
 
-Instead of pulling data for each run, we can using the same query specification above to archive all the best runs:
+Instead of pulling data for each run, we can use a query to archive the matching runs:
 
 ```bash
-polyaxon ops pull -q "kind: job, metrics.loss: <0.3" -s "-metrics.loss" -l 3
+polyaxon ops pull -q "kind: job, metrics.loss: <0.3" -l 3
 ```

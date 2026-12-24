@@ -130,11 +130,11 @@ Usage: polyaxon project update [OPTIONS]
 
   Examples:
 
-  $ polyaxon project update foobar --description="Image Classification with DL using TensorFlow"
+  $ polyaxon project update -p foobar --description="Image Classification with DL using TensorFlow"
 
-  $ polyaxon project update mike1/foobar --description="Image Classification with DL using TensorFlow"
+  $ polyaxon project update -p mike1/foobar --description="Image Classification with DL using TensorFlow"
 
-  $ polyaxon update --tags="foo, bar"
+  $ polyaxon project update --tags="foo, bar"
 
 Options:
   -p, --project TEXT  The project name, e.g. 'mnist' or 'acme/mnist'.

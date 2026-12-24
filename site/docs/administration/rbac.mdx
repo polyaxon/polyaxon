@@ -45,7 +45,7 @@ You can switch between organizations, teams, and projects using the navigation i
 
 ```bash
 # Set default organization
-polyaxon config set --org <organization>
+polyaxon config set --owner=<organization>
 
 # Set default team space
 polyaxon config set --owner=<owner>/<team>
@@ -56,7 +56,7 @@ polyaxon ops ls -p <owner>/<project>
 polyaxon ops ls -p <owner>/<team>/<project>
 
 # Initialize a project in the current directory
-polyaxon init <project>
+polyaxon init -p <project>
 ```
 
 </Tab>

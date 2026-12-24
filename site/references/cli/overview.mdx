@@ -21,9 +21,12 @@ pip install -U polyaxon
 
 ```bash
 # Configure the CLI to connect to your Polyaxon instance
-polyaxon config set --host https://your-polyaxon-domain.com --token <your-token>
+polyaxon config set --host https://your-polyaxon-domain.com
 
-# Or login interactively
+# Login with a token
+polyaxon login --token <your-token>
+
+# Or login with a username and password
 polyaxon login -u <username> -p <password>
 ```
 
@@ -97,14 +100,14 @@ polyaxon project create --name <project>
 polyaxon project ls
 
 # Initialize a project in the current directory
-polyaxon init <project>
+polyaxon init -p <project>
 ```
 
 ### Artifacts and Models
 
 ```bash
 # Upload artifacts
-polyaxon ops artifacts -p <project> -uid <run_uuid> --upload --path-to <local_path>
+polyaxon ops upload -p <project> -uid <run_uuid> --path-from <local_path>
 
 # List model versions
 polyaxon models ls -p <project>

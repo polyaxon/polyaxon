@@ -25,7 +25,7 @@ We can reduce the information in this list by providing a [query](/docs/referenc
 polyaxon ops ls [-p PROJECT_NAME] -q "kind: job, metrics.loss: <0.3" -s "-metrics.loss" -l 3
 ```
 
-The flags `--query/-q`, `--sort/s`, and `--limit/-l` allows to restrict the list based on the query specification, order by fields, and a limit.
+The flags `--query/-q`, `--sort/-s`, and `--limit/-l` allows to restrict the list based on the query specification, order by fields, and a limit.
 
 You may notice that the list does not show important columns like metrics or params, we can add `-io` flag to show all inputs and outputs:
 
@@ -44,7 +44,7 @@ polyaxon ops ls [-p PROJECT_NAME] -q "kind: job, metrics.loss: <0.3" -s "-metric
 We were able to query, sort, and limit our runs. Let's start a Tensorboard service for the top three experiments based on `loss`. Pass the UUID values of those runs to the Tensorboard component:
 
 ```bash
-polyaxon run --hub [-p PROJECT_NAME] tensorboard:multi-run -P uuids=UUID1,UUID2,UUID3
+polyaxon run --hub tensorboard:multi-run [-p PROJECT_NAME] -P uuids=UUID1,UUID2,UUID3
 ```
 
 You will notice that this command is almost the same as the previous command for starting a single run Tensorboard, the only difference is that we are using a different `tag` for the `tensorboard` component.

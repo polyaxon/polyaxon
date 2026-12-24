@@ -97,19 +97,19 @@ polyaxon run -f polyaxonfile.yaml
 Similar to the run command, it's possible to attach additional artifacts to a specific run during its progress or after it's done:
 
 ```bash
-polyaxon ops [-uid] upload
+polyaxon ops upload [-uid UUID]
 ```
 
 Or
 
 ```bash
-polyaxon ops [-uid] upload --path-to
+polyaxon ops upload [-uid UUID] --path-to PATH
 ```
 
 Or
 
 ```bash
-polyaxon ops [-uid] upload --path-from
+polyaxon ops upload [-uid UUID] --path-from PATH
 ```
 
 > For more details about this command please run `polyaxon ops upload --help`, or check the [command reference](/docs/references/cli/ops/#ops-upload)

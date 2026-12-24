@@ -15,7 +15,7 @@ This guide shows how users can extend or create their own `polyaxongit.yaml` fil
 To initialize a local folder with a remote repo using Polyaxon CLI:
 
 ```yaml
-polyaxon init -p PROJECT_NAME --connection CONNECTION_NAME
+polyaxon init -p PROJECT_NAME --git-connection CONNECTION_NAME
 ```
 
 Or for a public repo
@@ -27,7 +27,7 @@ polyaxon init -p PROJECT_NAME --git-url https://github.com/org/repo-name
 Or to use a connection and a custom repo url
 
 ```yaml
-polyaxon init -p PROJECT_NAME --connection CONNECTION_NAME --git-url https://github.com/org/repo-name
+polyaxon init -p PROJECT_NAME --git-connection CONNECTION_NAME --git-url https://github.com/org/repo-name
 ```
 
 > **Note**: For more information, please run `polyaxon init --help`

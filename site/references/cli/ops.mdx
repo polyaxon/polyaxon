@@ -455,7 +455,7 @@ Usage: polyaxon ops logs [OPTIONS]
 
   Examples for getting run logs:
 
-  $ polyaxon run logs
+  $ polyaxon ops logs
 
   $ polyaxon ops logs -uid 8aac02e3a62a4f0aaa257c59da5eab80 -p mnist
 
@@ -774,7 +774,7 @@ Usage: polyaxon ops pull [OPTIONS]
 
   $ polyaxon ops pull -uid 8aac02e3a62a4f0aaa257c59da5eab80 --path /tmp/base
 
-  $ polyaxon ops pull -q "status: succeeded, kind: job, metrics.loss: <0.2" --l 10 --path /tmp/base
+  $ polyaxon ops pull -q "status: succeeded, kind: job, metrics.loss: <0.2" -l 10 --path /tmp/base
 
   $ polyaxon ops pull -a
 

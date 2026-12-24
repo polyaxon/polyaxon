@@ -120,13 +120,13 @@ Here are some examples:
 
  * Getting other projects experiments:
 
-    * `polyaxon project ops -p mnist -s "-created_at"`
-    * `polyaxon project ops --project=acme/mnist -q "status: failed"`
+    * `polyaxon ops ls -p mnist -s "-created_at"`
+    * `polyaxon ops ls --project=acme/mnist -q "status: failed"`
 
  * Getting services named `tensorboard` for some projects:
 
     * `polyaxon ops ls --project=mnist --query="name: tensorboard" --sort="-created_at"`
-    * `polyaxon tensorboards ls -p acme/mnist --query="name: tensorboard, status: running"`
+    * `polyaxon ops ls -p acme/mnist --query="name: tensorboard, status: running"`
 
  * Getting information about a specific experiment:
 
