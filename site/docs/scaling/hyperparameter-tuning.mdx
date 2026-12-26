@@ -13,6 +13,33 @@ Oftentimes you may want to create many experiments with different parameters and
 
 Let's run another polyaxonfile `hyperparams_grid.yaml`, which contains a hyperparameter tuning definition with grid search algorithm, this is the content of the file:
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+matrix:
+  kind: grid
+  params:
+    learning_rate:
+      kind: linspace
+      value: 0.001:0.1:5
+    dropout:
+      kind: choice
+      value: [0.25, 0.3]
+    conv_activation:
+      kind: choice
+      value: [relu, sigmoid]
+    epochs:
+      kind: choice
+      value: [5, 10]
+urlRef: https://raw.githubusercontent.com/polyaxon/polyaxon-quick-start/master/scheduling/experimentation/typed.yaml
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 version: 1.1
 kind: operation
@@ -33,6 +60,10 @@ matrix:
       value: [5, 10]
 urlRef: https://raw.githubusercontent.com/polyaxon/polyaxon-quick-start/master/scheduling/experimentation/typed.yaml
 ```
+
+</Tab>
+
+</LangTabs>
 
 This is an operation based on the same component used in the previous quick-start guides.
 Instead of defining a single set of params, similar to what we did in previous sections of this tutorial,
@@ -66,6 +97,34 @@ polyaxon run --url https://raw.githubusercontent.com/polyaxon/polyaxon-quick-sta
 
 The `hyperparams_random.yaml` polyaxonfile is similar to the grid search polyaxonfile, the only difference is that it defines a random search matrix section:
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+matrix:
+  kind: random
+  numRuns: 10
+  params:
+    learning_rate:
+      kind: linspace
+      value: 0.001:0.1:5
+    dropout:
+      kind: choice
+      value: [0.25, 0.3]
+    conv_activation:
+      kind: pchoice
+      value: [[relu, 0.1], [sigmoid, 0.8]]
+    epochs:
+      kind: choice
+      value: [5, 10]
+urlRef: https://raw.githubusercontent.com/polyaxon/polyaxon-quick-start/master/scheduling/experimentation/typed.yaml
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 version: 1.1
 kind: operation
@@ -87,6 +146,10 @@ matrix:
       value: [5, 10]
 urlRef: https://raw.githubusercontent.com/polyaxon/polyaxon-quick-start/master/scheduling/experimentation/typed.yaml
 ```
+
+</Tab>
+
+</LangTabs>
 
 To run this polyaxonfile:
 

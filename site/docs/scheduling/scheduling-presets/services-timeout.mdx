@@ -31,11 +31,28 @@ polyaxon run ... --presets=services-timeout-24
 
 You can also use the preset directly on the component or operation definition:
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+presets: [services-timeout-24]
+...
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 kind: operation
 presets: [services-timeout-24]
 ...
 ```
+
+</Tab>
+
+</LangTabs>
 
 ## Defining an idle-based culling preset
 

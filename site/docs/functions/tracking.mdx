@@ -28,7 +28,11 @@ def train(epochs: int) -> float:
     return loss
 ```
 
-Try `train.remote(3)` and open the run in the dashboard. The loss chart shows all three values, `0.5`, `0.25` and `0.125`. Under outputs, you'll see the last `loss` and the function's return value, `result`. Both are `0.125` in this example.
+Try `train.remote(3)` and open **Dashboards** on the `train` run. Select **Configure x-axis** and choose `step` to plot one value per epoch. The loss drops from `0.5` at step 0 to `0.25` at step 1 and `0.125` at step 2.
+
+![Training loss falling from 0.5 to 0.125 over three steps](/images/docs/functions/train-loss.webp)
+
+On **Info**, scroll to **Lineage** and select **Params**. Under **Outputs**, you'll see the last `loss` and the function's return value, `result`. Both are `0.125` in this example.
 
 A metric with an output's name, such as `result`, can replace the returned value, as it does for `tracking.log_outputs` in any job. Use different names.
 

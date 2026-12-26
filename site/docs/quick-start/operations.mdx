@@ -27,6 +27,21 @@ This guide passes `-p quick-start` explicitly. You can omit it while working fro
 
 This file `operation.yaml` also creates a new run, but its content does not include a component, it includes an operation.
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+params:
+  optimizer: sgd
+  epochs: 1
+urlRef: https://raw.githubusercontent.com/polyaxon/polyaxon-quick-start/master/scheduling/experimentation/typed.yaml
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 version: 1.1
 kind: operation
@@ -35,6 +50,10 @@ params:
   epochs: {value: 1}
 urlRef: https://raw.githubusercontent.com/polyaxon/polyaxon-quick-start/master/scheduling/experimentation/typed.yaml
 ```
+
+</Tab>
+
+</LangTabs>
 
 An operation just defines how to run a component, running this file does not require passing params using the CLI because they are defined in the polyaxonfile.
 

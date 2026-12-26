@@ -115,7 +115,7 @@ The pipeline stays open while any function called locally runs in the process:
   Remote calls from local calls still running then raise `PipelineError`.
 - Otherwise, the run succeeds when the last local call ends, and Polyaxon stops the pipeline's unfinished runs.
   A remote call that's still being submitted raises `PipelineError`.
-- If that status can't be written, after two retries on server errors, the call that returned raises `PipelineError` with the run's `run_uuid`: stop that run to end the pipeline.
+- If that status can't be written, the call that returned raises `PipelineError` with the run's `run_uuid`: stop that run to end the pipeline.
   A call that is already raising keeps its error, and the SDK logs a warning.
 
 After that, remote calls create standalone runs again, and the next local call starts a new pipeline.

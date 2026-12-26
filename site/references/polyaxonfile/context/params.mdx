@@ -156,6 +156,23 @@ run:
 
 And this is an example of an operation to use with this component:
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+name: build
+params:
+  destination:
+    connection: docker-connection
+    value: "image:tag"
+...
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 version: 1.1
 kind: operation
@@ -166,6 +183,10 @@ params:
     value: "image:tag"
 ...
 ```
+
+</Tab>
+
+</LangTabs>
 
 This component is using the params to pass the destination value as well as a connection that will be used to authenticate the registry,
 both the parameter's value and connection are used in this component:
@@ -196,6 +217,23 @@ Le's see the impact of this order with some examples.
 
 Let's see first how we can use globals in joins:
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+...
+joins:
+- query: "metrics.loss:<0.1, project.name:{{ globals.project_name }}"
+  sort: "metrics.loss"
+  params:
+    tensorboards: {value: "artifacts.tensorboard", contextOnly: true}
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 kind: operation
 ...
@@ -206,11 +244,40 @@ joins:
     tensorboards: {value: "artifacts.tensorboard", contextOnly: true}
 ```
 
+</Tab>
+
+</LangTabs>
+
 In this example we are using the `project_name` which is resolved from the current run,
 to filter for all runs that we will request the tensorboard path from. (`artifacts.tensorboard` requests the lineage information if reported.)
 
 If we decide to template the max loss or to limit the number of runs to fetch the tensorboard path from, we can do the following:
 
+
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+...
+joins:
+- query: "metrics.loss:<{{ max_loss }}, project.name:{{ globals.project_name }}"
+  sort: "metrics.loss"
+  limit: "{{ limit }}"
+  params:
+    tensorboards: {value: "artifacts.tensorboard", contextOnly: true}
+params:
+  max_loss:
+    value: 0.1
+    contextOnly: True
+  limit:
+    value: 5
+    contextOnly: True
+```
+
+</Tab>
+
+<Tab>
 
 ```yaml
 kind: operation
@@ -230,9 +297,34 @@ params:
     contextOnly: True
 ```
 
+</Tab>
+
+</LangTabs>
+
 This is not different from setting the values directly, but sometimes you may need to use a variable several times without using magic strings.
 
 To take this to the next level, the params can come from an input definition:
+
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+...
+joins:
+- query: "metrics.loss:<{{ max_loss }}, project.name:{{ globals.project_name }}"
+  sort: "metrics.loss"
+  limit: "{{ limit }}"
+  params:
+    tensorboards: {value: "artifacts.tensorboard", contextOnly: true}
+inputs:
+- {name: limit, type: int, value: 5, description: "top experiments."}
+- {name: max_loss, type: float, value: 0.01, description: "maximum loss."}
+```
+
+</Tab>
+
+<Tab>
 
 ```yaml
 kind: operation
@@ -248,6 +340,10 @@ component:
   - {name: limit, type: int, value: 5, isOptional: true, description: "top experiments."}
   - {name: max_loss, type: float, value: 0.01, isOptional: true, description: "maximum loss."}
 ```
+
+</Tab>
+
+</LangTabs>
 
 Another use case is running a map reduce style DAG, in which case you may need to filter for operation coming from an upstream matrix:
 

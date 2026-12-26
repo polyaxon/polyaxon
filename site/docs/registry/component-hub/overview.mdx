@@ -55,6 +55,20 @@ In your project, open the create menu and select **New run**. Choose **Component
 
 Using the operation specification:
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+params:
+  ...
+hubRef: org/mycomponent:v1.1
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 version: 1.1
 kind: operation
@@ -62,6 +76,10 @@ params:
   ...
 hubRef: org/mycomponent:v1.1
 ```
+
+</Tab>
+
+</LangTabs>
 
 To customize the component's run, set root [shortcuts](/docs/references/polyaxonfile/specification/shortcuts/) such as `resources` (Polyaxon 2.18.0 and later):
 

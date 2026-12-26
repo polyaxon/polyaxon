@@ -19,12 +19,29 @@ When you define a cost estimation, Polyaxon will allow you to:
 
 You can define the cost directly on the component to enable cost estimation:
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+cost: 300
+...
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 version: ...
 kind: component
 cost: 300
 ...
 ```
+
+</Tab>
+
+</LangTabs>
 
 Defining cost on the component could be useful when the component is defined in the component hub, when it rarely changes, and it always runs on the same environment, e.g. build jobs.
 

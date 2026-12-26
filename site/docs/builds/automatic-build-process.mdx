@@ -50,6 +50,29 @@ You can also see in the lineage page the type of the upstream link:
 
 If we expect our operation to always require a build and if we decide to reduce the amount of logic with the CLI with the override flag, we can create an operation that sets the build and depends on the component:
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+pathRef: ./scheduling/experimentation/simple.yaml
+build:
+  runPatch:
+    init:
+    - dockerfile:
+        image: "tensorflow/tensorflow:2.2.0"
+        run:
+        - pip install keras
+        - pip3 install --no-cache-dir -U polyaxon
+        langEnv: 'en_US.UTF-8'
+  hubRef: kaniko
+  connection: docker-connection
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 version: 1.1
 kind: operation
@@ -66,6 +89,10 @@ build:
   hubRef: kaniko
   connection: docker-connection
 ```
+
+</Tab>
+
+</LangTabs>
 
 This is similar to the result of the previous section with the preset, the build section can be defined both on the component or the operations level similar to several other sections in the Polyaxonfile.
 

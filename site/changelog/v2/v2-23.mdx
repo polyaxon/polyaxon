@@ -4,6 +4,12 @@ description: "Polyaxon release notes, migrations, and deprecation notes for v2.2
 author: Polyaxon
 ---
 
+## V2.23.1
+
+### Core
+
+ * **Enhancement**: The Python client and the CLI retry requests that the API throttles, and reads that hit a temporary server error, 3 times by default (`POLYAXON_RETRIES`). Waiting for a run raises the error once they run out.
+
 ## V2.23.0
 
 ### Core
@@ -50,5 +56,5 @@ author: Polyaxon
  * **Enhancement**: Auth endpoints reject malformed requests with HTTP 400 instead of a server error.
  * **Fix**: SAML login returns HTTP 404 when the provider is not configured.
  * **Fix**: Queue quotas on custom resources, such as TPUs, no longer miscount runs that also set `ephemeral-storage`.
- * **Fix**: Queue quotas count every replica of distributed runs. Runs that need more than their queue's quota now stay queued, so check your quotas before upgrading.
+ * **Fix**: Queue quotas count every replica of distributed runs. Runs that need more than their queue's quota now stay queued.
  * **Security**: Fix CVE issues.

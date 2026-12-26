@@ -33,6 +33,24 @@ COPY model.py /code
 
 We need to adjust the polyaxonfile to handle the uploads folder:
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+name: build
+params:
+  destination:
+    connection: docker-connection
+    value: polyaxon/polyaxon-quick-start
+  context: "{{ globals.run_artifacts_path }}/uploads"
+hubRef: kaniko
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 version: 1.1
 kind: operation
@@ -45,6 +63,10 @@ params:
     value: "{{ globals.run_artifacts_path }}/uploads"
 hubRef: kaniko
 ```
+
+</Tab>
+
+</LangTabs>
 
 The `hubRef` is the reference of the component we are going to run, in this case, it's a Kaniko component for building the image.
 We are also passing a parameter `destination` which is of type [image](/docs/references/polyaxonfile/specification/types/),
@@ -62,6 +84,27 @@ In our case it should look at the root of the uploads folder.
 Similar to the previous section, we can adjust our polyaxonfile to expect a Dockerfile coming from a remote repo:
 
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+name: build
+params:
+  destination:
+    connection: docker-connection
+    value: polyaxon/polyaxon-quick-start
+  context: "{{ globals.artifacts_path }}/polyaxon-quick-start"
+init:
+  - git:
+      url: "https://github.com/org/polyaxon/polyaxon-quick-start"
+hubRef: kaniko
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 version: 1.1
 kind: operation
@@ -78,5 +121,9 @@ runPatch:
         url: "https://github.com/org/polyaxon/polyaxon-quick-start"
 hubRef: kaniko
 ```
+
+</Tab>
+
+</LangTabs>
 
 You can notice that the context value is now pointing to where the repo is being cloned using the git initializer.

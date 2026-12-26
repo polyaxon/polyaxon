@@ -38,6 +38,25 @@ In order to trigger 2 builds based on `Dockerfile.1` and `Dockerfile.2` and only
 
  * Operation 1:
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+name: build
+params:
+  destination:
+    connection: docker-connection
+    value: IMAGE
+  context: "{{ globals.run_artifacts_path }}/uploads/context"
+  dockerfile: "dockerfiles/Dockerfile.1"
+hubRef: kaniko
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 version: 1.1
 kind: operation
@@ -53,7 +72,30 @@ params:
 hubRef: kaniko
 ```
 
+</Tab>
+
+</LangTabs>
+
  * Operation 2:
+
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+name: build
+params:
+  destination:
+    connection: docker-connection
+    value: polyaxon/polyaxon-quick-start
+  context: "{{ globals.run_artifacts_path }}/uploads/context"
+  dockerfile: "dockerfiles/Dockerfile.2"
+hubRef: kaniko
+```
+
+</Tab>
+
+<Tab>
 
 ```yaml
 version: 1.1
@@ -70,6 +112,10 @@ params:
 hubRef: kaniko
 ```
 
+</Tab>
+
+</LangTabs>
+
 The `hubRef` is the reference of the component we are going to run, in this case, it's a Kaniko component for building the image.
 We are also passing a parameter `destination` which is of type [image](/docs/references/polyaxonfile/specification/types/),
 it defines the name of the image and the connection to use for pushing the image.
@@ -83,6 +129,28 @@ In this example we are also specifying a relative path to the dockerfile to use.
 Similar to the previous section, we can adjust our polyaxonfile to expect a Dockerfile coming from a remote repo:
 
  * Operation 1:
+
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+name: build
+params:
+  destination:
+    connection: docker-connection
+    value: polyaxon/polyaxon-quick-start
+  context: "{{ globals.artifacts_path }}/polyaxon-quick-start/context"
+  dockerfile: "dockerfiles/Dockerfile.1"
+init:
+  - git:
+      url: "https://github.com/org/polyaxon/polyaxon-quick-start"
+hubRef: kaniko
+```
+
+</Tab>
+
+<Tab>
 
 ```yaml
 version: 1.1
@@ -103,7 +171,33 @@ runPatch:
 hubRef: kaniko
 ```
 
+</Tab>
+
+</LangTabs>
+
  * Operation 2:
+
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+name: build
+params:
+  destination:
+    connection: docker-connection
+    value: polyaxon/polyaxon-quick-start
+  context: "{{ globals.artifacts_path }}/polyaxon-quick-start/context"
+  dockerfile: "dockerfiles/Dockerfile.2"
+init:
+  - git:
+      url: "https://github.com/org/polyaxon/polyaxon-quick-start"
+hubRef: kaniko
+```
+
+</Tab>
+
+<Tab>
 
 ```yaml
 version: 1.1
@@ -123,3 +217,7 @@ runPatch:
         url: "https://github.com/org/polyaxon/polyaxon-quick-start"
 hubRef: kaniko
 ```
+
+</Tab>
+
+</LangTabs>

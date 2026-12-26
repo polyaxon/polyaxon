@@ -62,6 +62,21 @@ Polyaxon provides a `mount` section to declare a list of files/dirs to upload to
 
 You can use the string syntax `local_path:remote_path`, or just `local_path` to upload to the run's artifacts root.
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+mount:
+  - "script.py"
+  - "data/foo.csv:data/foo.csv"
+container: ...
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 version: 1.1
 kind: component
@@ -71,9 +86,30 @@ mount:
 run: ...
 ```
 
+</Tab>
+
+</LangTabs>
+
 #### Long syntax
 
 You can also use the key/value syntax:
+
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+mount:
+  - from: "script.py"
+    to: "script.py"
+  - from: "data/foo.csv"
+    to: "data/foo.csv"
+container: ...
+```
+
+</Tab>
+
+<Tab>
 
 ```yaml
 version: 1.1
@@ -85,6 +121,10 @@ mount:
     to: "data/foo.csv"
 run: ...
 ```
+
+</Tab>
+
+</LangTabs>
 
 When you run a Polyaxonfile with a `mount` section, the CLI will automatically upload the declared files/dirs to the artifacts store.
 

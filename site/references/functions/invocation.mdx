@@ -31,7 +31,8 @@ An `Invocation` can be passed as an argument to another call: see [Invocations a
 ## wait()
 
 `wait(timeout=None)` polls the run's status every `watch_interval` seconds (5 by default) until the run reaches a final status: succeeded, failed, stopped, skipped, or another done status.
-Server errors (500, 502, 503, 504) are retried.
+Throttled requests (429) and server errors (500, 502, 503, 504) are retried 3 times by default (`POLYAXON_RETRIES`).
+After that, `wait()` raises the error and the run keeps going: `Op.attach(run_uuid)` waits for it again.
 
 `timeout` is in seconds.
 When it passes, `wait()` raises `WaitTimeout`, whose `status` is the last status seen, and the run keeps going.

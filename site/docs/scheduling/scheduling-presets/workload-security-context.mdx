@@ -29,11 +29,28 @@ polyaxon run ... --presets=security-context
 
 You can also use the preset directly on the component or operation definition:
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+presets: [security-context]
+...
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 kind: operation
 presets: [security-context]
 ...
 ```
+
+</Tab>
+
+</LangTabs>
 
 ## Global or per project security context
 

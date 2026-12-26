@@ -21,7 +21,9 @@ def pipeline(x: int) -> dict:
 
 `pipeline.remote(3)` returns `{"added": 4, "doubled": 8}`.
 
-In the graph, both arrows start at `pipeline`. These are `call` edges. Even though `double` uses the result of `add`, it was `pipeline` that called both functions.
+Open the `pipeline` run and select **Graph**. Both `call` edges start at `pipeline` because it calls `add` and `double` directly. The jobs appear side by side even though `pipeline` waits for `add` to finish before calling `double`.
+
+![The pipeline graph with separate arrows from pipeline to add and double](/images/docs/functions/pipeline-graph.webp)
 
 On the first nested call, the outermost job becomes the pipeline. It keeps its name, logs and code, and still runs as a job, but the runs table lists it as a `dag`. Any jobs the children start join the same pipeline.
 
@@ -57,6 +59,10 @@ def squares(n: int) -> list:
 ```
 
 `squares.remote(4)` returns `[0, 1, 4, 9]`. The four `square` runs belong to one `matrix` run, which joins the pipeline with a `call` edge from `squares`.
+
+Open the `square` matrix and select **Runs**. Use the **columns hidden** menu to show `in.x` and `out.result` side by side. Here the row for `3` appears before the row for `2`, but `map` returns `4` before `9` to preserve input order.
+
+![Four square runs with each input and its corresponding result in the matrix table](/images/docs/functions/square-matrix.webp)
 
 - With several iterables, each gives one argument, paired by position: `add.map([1, 2], [10, 20])` returns `[11, 22]`.
 - At most `concurrency` of its runs run at once, 8 by default: `square.map(range(n), concurrency=2)`.

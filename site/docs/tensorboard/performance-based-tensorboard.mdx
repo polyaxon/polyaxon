@@ -14,6 +14,25 @@ Polyaxon provides an abstraction called `join`. A join in Polyaxon allows to per
 
 Let's look at how we can perform the previous process using a single polyaxonfile:
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+name: compare-top-experiments
+joins:
+- query: "kind:job, metrics.loss:<0.3, status:succeeded"
+  sort: "metrics.loss"
+  limit: 5
+  params:
+    uuids: {value: "globals.uuid"}
+hubRef: tensorboard:multi-run
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 version: 1.1
 kind: operation
@@ -26,6 +45,10 @@ joins:
     uuids: {value: "globals.uuid"}
 hubRef: tensorboard:multi-run
 ```
+
+</Tab>
+
+</LangTabs>
 
 This polyaxonfile contains an operation that basically performs a search and only requests the `uuid` of each run in the result, it then exposes those `uuids` as a parameter that the component expects.
 

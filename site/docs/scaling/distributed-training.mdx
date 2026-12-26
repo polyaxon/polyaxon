@@ -9,6 +9,33 @@ Running a distributed job is similar to running a normal job. Polyaxon offers di
 
 In this example, we will just show a Tensorflow distributed experiment based on TFJob. But the same principle applies to other supported operators.
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+run:
+  kind: tfjob
+  chief:
+    connections: [my-training-dataset]
+    container:
+      image: image-with-default-entrypoint
+  worker:
+    replicas: 2
+    environment:
+      restartPolicy: OnFailure
+    connections: [my-training-dataset]
+    container:
+      image: image-with-default-entrypoint
+      resources:
+        limits:
+          nvidia.com/gpu: 1
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 version: 1.1
 kind: component
@@ -29,6 +56,10 @@ run:
         limits:
           nvidia.com/gpu: 1
 ```
+
+</Tab>
+
+</LangTabs>
 
 This will start a TFJob with 1 replica of type chief and 2 workers.
 

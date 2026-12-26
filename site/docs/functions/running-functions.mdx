@@ -217,12 +217,9 @@ If a scheduled function calls other functions, see [Calls from DAG, matrix and s
 An operation can reference a function with [`pathRef`](/docs/references/polyaxonfile/specification/operation/#pathref):
 
 ```yaml
-version: 1.1
-kind: operation
 pathRef: ./jobs.py:add
 params:
-  a:
-    value: 2
+  a: 2
 ```
 
 In a DAG, other operations read a function's value as `{{ ops.<name>.outputs.result }}`, or, with [named outputs](/docs/references/functions/op/#named-outputs), one field as `{{ ops.<name>.outputs.<field> }}`.
@@ -235,9 +232,7 @@ To change an argument, restart it with an operation that overrides the param:
 ```python
 from polyaxon.client import RunClient
 
-RunClient(run_uuid="<run-uuid>").restart(
-    content={"kind": "operation", "params": {"b": {"value": 10}}}
-)
+RunClient(run_uuid="<run-uuid>").restart(content={"params": {"b": 10}})
 ```
 
 The other arguments keep their values as first sent.

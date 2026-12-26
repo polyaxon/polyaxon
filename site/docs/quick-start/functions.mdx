@@ -64,7 +64,11 @@ python functions/jobs.py
 
 You'll see an upload progress bar. The script waits for the job to finish, then prints `5` again.
 
-Open the `quick-start` project in the dashboard and select the new `add` run. Look for `a = 2` and `b = 3` under inputs and `result = 5` under outputs.
+Open the `quick-start` project in the dashboard and select the new `add` run. The screenshots use the `acme/fns` project, so your project name and run IDs will differ.
+
+On **Info**, scroll to **Lineage** and select **Params**. You'll see `a = 2` and `b = 3` under **Inputs** and `result = 5` under **Outputs**.
+
+![The add run with inputs a = 2 and b = 3 and output result = 5](/images/docs/quick-start/functions/add-lineage.webp)
 
 ## Submit and collect the result later
 
@@ -111,7 +115,10 @@ python functions/jobs.py
 ```
 
 It prints `6`, the sum of `add(0)`, `add(1)` and `add(2)`.
-Open the `total` pipeline in the dashboard to see the parent job and the three `add` jobs together.
+
+Open the `total` pipeline in the dashboard and select **Graph**. Each arrow connects `total` to one of the three `add` jobs it submitted.
+
+![The total pipeline with three add jobs branching from the parent run](/images/docs/quick-start/functions/total-graph.webp)
 
 ## Inspect the runs
 

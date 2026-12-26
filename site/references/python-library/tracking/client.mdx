@@ -906,7 +906,7 @@ Sets a new name for the current run.
 
 
 ```python
-log_status(self, status, reason=None, message=None, last_transition_time=None, last_update_time=None)
+log_status(self, status, reason=None, message=None, last_transition_time=None, last_update_time=None, async_req=True)
 ```
 
 
@@ -933,6 +933,7 @@ N.B you will probably use one of the simpler methods:
   - __message__: str, optional, message to log with this status.
   - __last_transition_time__: datetime, default `now`.
   - __last_update_time__: datetime, default `now`.
+  - __async_req__: bool, optional, default: True, execute request asynchronously.
 
 
 

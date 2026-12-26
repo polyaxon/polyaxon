@@ -63,11 +63,28 @@ polyaxon run ... --presets=4-gpus-2-concurrency-machine
 
 You can also use the preset directly on the component or operation definition:
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+presets: [4-gpus-2-concurrency-machine]
+...
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 kind: operation
 presets: [4-gpus-2-concurrency-machine]
 ...
 ```
+
+</Tab>
+
+</LangTabs>
 
 By using your presets you can create a catalog of machines or environments with resources requests, priority and concurrency limits.
 

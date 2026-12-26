@@ -12,6 +12,26 @@ Schedules can be used at the operation level, and similar to the matrix section,
 
 The file `schedules/recurrent_training.yaml` contains an operation definition with a schedule attached:
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+name: every-60-minute
+schedule:
+  kind: interval
+  frequency: 3600
+  dependsOnPast: true
+params:
+  optimizer: sgd
+  epochs: 1
+urlRef: https://raw.githubusercontent.com/polyaxon/polyaxon-quick-start/master/scheduling/experimentation/typed.yaml
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 version: 1.1
 kind: operation
@@ -26,6 +46,10 @@ params:
 urlRef: https://raw.githubusercontent.com/polyaxon/polyaxon-quick-start/master/scheduling/experimentation/typed.yaml
 ```
 
+</Tab>
+
+</LangTabs>
+
 Run this schedule:
 
 ```bash
@@ -38,6 +62,27 @@ If you need to start this schedule at a specific date you can set the `startAt` 
 It's also possible to put the complete [DAG](/docs/pipelines-automation/automation-dag/) that we created in the previous guide on schedule, similarly to this operation,
 you can add a valid schedule section, this way, not only you automate the journey of creating, training, and validating a model, but also you do it continuously,
 the file `schedules/recurrent_dag.yaml` contains an example of such operation:
+
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+name: every-monday-check
+schedule:
+  kind: cron
+  cron: "0 0 * * MON"
+params:
+  max_loss: 0.01
+  top: 5
+cache:
+  enable: false
+urlRef: https://raw.githubusercontent.com/polyaxon/polyaxon-quick-start/master/scheduling/dags/dag.yaml
+```
+
+</Tab>
+
+<Tab>
 
 ```yaml
 version: 1.1
@@ -53,6 +98,10 @@ cache:
   enable: false
 urlRef: https://raw.githubusercontent.com/polyaxon/polyaxon-quick-start/master/scheduling/dags/dag.yaml
 ```
+
+</Tab>
+
+</LangTabs>
 
 Run the scheduled DAG:
 

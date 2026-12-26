@@ -164,6 +164,24 @@ You can put the job on schedule to perform scoring every time the data is expect
 
 To run the job every Monday you can save and run the following polyaxonfile:
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+name: scoring-every-monday
+schedule:
+  kind: cron
+  cron: "0 0 * * MON"
+params:
+  uuid: f8176c9463a345908ce6865c9c7894a9
+pathRef: ./polyaxonfile.yaml
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 version: 1.1
 kind: operation
@@ -176,7 +194,30 @@ params:
 pathRef: ./polyaxonfile.yaml
 ```
 
+</Tab>
+
+</LangTabs>
+
 You can also use an interval instead of a cron:
+
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+name: scoring-every-60-minute
+schedule:
+  kind: interval
+  frequency: 3600
+  dependsOnPast: true
+params:
+  uuid: f8176c9463a345908ce6865c9c7894a9
+pathRef: ./polyaxonfile.yaml
+```
+
+</Tab>
+
+<Tab>
 
 ```yaml
 version: 1.1
@@ -190,6 +231,10 @@ params:
   uuid: {value: f8176c9463a345908ce6865c9c7894a9}
 pathRef: ./polyaxonfile.yaml
 ```
+
+</Tab>
+
+</LangTabs>
 
 ## Saving the custom job in the component hub
 

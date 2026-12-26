@@ -27,7 +27,11 @@ What happens:
 
 1. The call waits for the `add` run to finish, and raises its failure if it didn't succeed.
 2. It validates the value against `double`'s `x`, as it validates any argument.
-3. It submits `double` with a param that references the `add` run's `result`: the platform fills it from that run and links the two runs with a `run` edge, which the UI shows.
+3. It submits `double` with a param that references the `add` run's `result`. Polyaxon fills in the value and links the two runs with a `run` edge.
+
+Open the `double` run's **Info** view. Under **Lineage**, select **Upstream** and expand the `add` run. **Edge Values** shows that `double` received its `x` input from `outputs.result` on `add`.
+
+![Upstream lineage for double linking its x input to the result of add](/images/docs/functions/double-upstream.webp)
 
 Falsy values such as `0`, `""` and `[]`, and `None`, pass through like any other value.
 
@@ -40,7 +44,7 @@ total = add.remote(2, b=3)
 print(double.remote(total))  # 10, no edge to the `add` run
 ```
 
-Both examples print `10`. In the second one, `double` receives the number `5` just as if you'd called `double.remote(5)`. There's no link back to `add` in the graph.
+Both examples print `10`. In the second one, `double` receives the number `5` just as if you'd called `double.remote(5)`. The **Upstream** tab has no link back to `add`.
 
 ## Named outputs
 

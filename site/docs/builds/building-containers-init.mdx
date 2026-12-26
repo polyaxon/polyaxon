@@ -16,6 +16,29 @@ Using the `job` runtime, users can use Polyaxon to build docker images, there ar
 
 For example the image we are using in this tutorial is based on this Polyaxonfile:
 
+<LangTabs items={["Short Polyaxonfile", "Full Polyaxonfile"]}>
+
+<Tab>
+
+```yaml
+name: build
+params:
+  destination:
+    connection: docker-connection
+    value: polyaxon/polyaxon-quick-start
+init:
+- dockerfile:
+    image: "tensorflow/tensorflow:2.0.1-py3"
+    run:
+    - 'pip3 install --no-cache-dir -U polyaxon'
+    langEnv: 'en_US.UTF-8'
+hubRef: kaniko
+```
+
+</Tab>
+
+<Tab>
+
 ```yaml
 version: 1.1
 kind: operation
@@ -34,14 +57,18 @@ runPatch:
 hubRef: kaniko
 ```
 
+</Tab>
+
+</LangTabs>
+
 This configuration is using a public component called Kaniko,
 it uses an initializer [dockerfile](/docs/references/polyaxonfile/specification/init/) which generates simple dockerfile.
 
 > **Note**: We could have created a dockerfile, and used a git initializer to clone the repo containing the dockerfile.
 
 Since we do not want to create or modify the Kaniko component,
-we are using the `runPatch` section to add the init section to the job.
-The `runPatch` allows us to patch the component definition without having to rewrite it from scratch,
+the Short tab adds the init section to the job with the root `init` [shortcut](/docs/references/polyaxonfile/specification/shortcuts/#init), and the Full tab adds it with `runPatch`.
+Both patch the component definition without having to rewrite it from scratch,
 in this case, we are generating a dockerfile.
 The dockerfile we are generating is a based on a tensorflow docker image and
 we are just installing `polyaxon` library and some extra dependencies to use with the [tracking module](/docs/tracking/logging/overview/).
