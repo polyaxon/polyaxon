@@ -14,11 +14,40 @@ In order to leverage those results, without rerunning the same operations, Polya
 
 ## Cache validation
 
-Polyaxon comes with a cache resolver and validator, that informs the compiler if an operation instance is a cache hit.
-The cache resolver is disabled by default. An operation is checked for a cache hit only when its `cache` section sets `enable: true`:
-   * A DAG's or a matrix's `cache` section passes down to its operations, so one section enables the cache for all of them.
-   * The `--cache` flag of `polyaxon run` sets it too.
-   * A restarted or copied operation is never a cache hit.
+Caching is disabled by default. Set `cache.enable: true` or pass `--cache=yes` to
+`polyaxon run` to reuse matching results, including results produced before you
+enabled caching.
+
+A DAG, sweep or schedule passes its `cache` settings down to its operations,
+trials or scheduled runs. An operation's own setting takes precedence.
+
+Use `cache.io` to select which resolved inputs, outputs and context parameters
+affect reuse. For example, `io: [count]` lets a DAG operation reuse a result
+when the parent run ID changes but `count` stays the same.
+
+The scheduler checks the cache before rendering runtime templates. A direct
+reference to `globals.schedule_at` or `globals['schedule_at']` in a selected
+section skips reuse so each scheduled run processes its own time window.
+
+Polyaxon compares other global references as written. For example, using
+`{{ globals.run_outputs_path }}` in the container arguments still allows reuse.
+If a global's value affects the result, pass it as a
+[parameter](/docs/references/polyaxonfile/orchestration/schedules/overview/#cache)
+and include its name in `cache.io` if you set that field.
+
+## Restarting a pipeline
+
+```bash
+polyaxon ops restart -uid <run> --cache=yes
+```
+
+The restarted or copied run itself always runs. DAGs, sweeps and schedules check
+the cache for each operation, trial or occurrence. For example, if two of four
+trials succeeded, restarting with caching enabled can reuse their results and
+run the two failed trials again.
+
+Use `--cache=no` to disable inherited caching. When you also pass `-f`, the flag
+replaces the cache switch in the override and keeps settings such as `ttl`.
 
 ## How to leverage the cache layer
 
@@ -26,17 +55,18 @@ Let's take an example where two users are collaborating on the same project, and
 One recurring problem is that the optimization algorithms might create similar suggestions and overlapping search spaces.
 Without using the cache layer, Polyaxon will submit both jobs to your cluster, and both jobs will consume an equal amount of resources and run for almost similar durations.
 
-By using the cache layer, Polyaxon will avoid submitting jobs with the same state, and will only run the first instance. Every operation that has the same definition will be flagged as a cache hit.
-As soon as the original operation is done, Polyaxon will propagate the results to all dependent runs.
+With caching enabled, matching trials can share one execution. When the original
+trial succeeds, Polyaxon passes its outputs to the other trials.
 
 ## Caching and artifacts
 
-At the moment and in order to use the cache, users have to define the configuration that needs to be used in the state calculation via the params, otherwise, all params are considered in the calculation
-(please check [cache specification](/docs/references/polyaxonfile/helpers/cache/) for more details).
+Polyaxon skips caching for jobs with direct uploads or local mounts because
+the files can change at the same path. Function calls that inherit the same
+upload can still reuse results. By default, the `init` section includes the
+source run ID, so a new upload from another run changes the key.
 
-If you need to include an artifact in the state calculation, you can report a lineage metadata about that artifact, for example, the path or a hash, and set that value as an input.
-
-> **Note**: We intend to make it easy to tell Polyaxon if it should consider the artifacts lineage in the state calculation.
+For an external artifact, pass a content hash or an immutable version as an
+input to track changes in the cache key.
 
 ## Further reading
 

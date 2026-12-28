@@ -299,6 +299,8 @@ Usage: polyaxon ops restart [OPTIONS]
 
   $ polyaxon ops restart --uid 8aac02e3a62a4f0aaa257c59da5eab80
 
+  $ polyaxon ops restart --cache=yes
+
 Options:
   -p, --project TEXT             The project name, e.g. 'mnist' or
                                  'acme/mnist'.
@@ -324,6 +326,9 @@ Options:
                                  instead of an override/preset config.
   --recompile                    A flag to tell Polyaxon that polyaxonfile is
                                  a full specification.
+  --cache BOOLEAN                Enable or disable caching for pipeline runs.
+                                 Explicit settings on individual operations
+                                 take precedence.
   --help                         Show this message and exit.
 ```
 

@@ -148,12 +148,13 @@ The CLI arg `-HP` is a nice way to avoid creating configuration files when itera
 we suggest that you use a proper Polyaxonfile.
 See the intro for the hyperparameter tuning in this [section](/docs/scaling/hyperparameter-tuning/) and the [optimization engine reference](/docs/references/polyaxonfile/orchestration/matrix/overview/).
 
-Matrix runs can repeat a component with inputs that Polyaxon has already executed. When that happens, Polyaxon may reuse the cached result. Add `--cache=f` if you want every generated run to execute again:
+By default, every matrix trial runs even if a previous trial used the same inputs.
+Pass `--cache=yes` to reuse matching results.
 
 ```bash
 polyaxon run -f passing-params/args-message.yaml \
   -HP message='choice:["test 1","test 2"]' \
-  --cache=f
+  --cache=yes
 ```
 
 ## Creating a custom program

@@ -150,6 +150,36 @@ It determines if a task should run based on the statuses of the upstream tasks.
 
 Possible values: `all_succeeded`, `all_failed`, `all_done`, `one_succeeded`, `one_failed`, `one_done`
 
+## allowFailure
+
+Set `allowFailure: true` on an optional operation. If it fails, it still shows as
+`failed`. The pipeline can succeed if at least one operation succeeds and every
+failure is allowed. Skipped and stopped runs keep their usual behavior.
+
+```yaml
+- name: train
+  hubRef: train:latest
+  allowFailure: true
+- name: report
+  hubRef: report:latest
+  dependencies: [train]
+- name: fallback
+  hubRef: train-small:latest
+  dependencies: [train]
+  trigger: one_failed
+```
+
+If `train` fails, **both `report` and `fallback` run**. An allowed failure satisfies
+`all_succeeded` and still matches `all_failed` and `one_failed`. With `one_succeeded`,
+the operation waits for its other upstreams first, because one of them may still
+succeed. The fallback can provide the first success. If `report` requires an output
+that `train` never wrote, `report` fails to compile.
+
+Scheduled runs and sweep trials inherit `allowFailure`. A sweep still fails if
+every trial fails, even if its tuner succeeded. A sweep counts failed trials
+toward its failure limit. A DAG excludes allowed failures from its limit.
+Setting `allowFailure` on a nested DAG only affects how its parent treats it.
+
 ## skipOnUpstreamSkip
 
 if `True`, if any immediately upstream tasks are skipped,
