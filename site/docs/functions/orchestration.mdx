@@ -95,8 +95,20 @@ Without the `except` block, the exception reaches the parent job, and it fails. 
 
 ## Stop and retry
 
-- Stopping the outermost job stops it and every run it called.
-- A retried caller, with `termination={"maxRetries": ...}`, runs its code again in the same pipeline: each call creates a new child, and children from the failed attempt aren't reused.
+Stopping the outermost job stops it and every run it called.
+
+Starting in 2.23.1, resuming the outermost job runs its code again without repeating the work already done:
+
+```bash
+polyaxon ops resume --uid PIPELINE_UUID
+```
+
+- A call with the same function, arguments and settings returns its result if it succeeded, and is waited for if it's still running.
+- If it failed or stopped, it resumes in the same run, so it can load its checkpoint. A call that had saved nothing starts as a new run.
+- `map` resumes only its failed and stopped items.
+
+A caller retried by `termination={"maxRetries": ...}` does the same.
+Resumed calls keep the code they started with. To change it, call the function again from your machine, which starts a new pipeline.
 
 ## From your machine
 

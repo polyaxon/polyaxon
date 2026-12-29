@@ -78,6 +78,7 @@ Calls made while a function runs create runs in the job's own project.
 - In a job outside any pipeline, the first call makes the job the pipeline: a `dag` that still runs as the job.
   Each call creates a child in it, with a `call` edge from the caller, and calls made by the children join the same pipeline.
   Children of a function with `mount` run from the job's upload.
+  Once resumed or retried, the job [reuses the calls it already made](/docs/functions/orchestration/#stop-and-retry).
 - In an operation of a regular DAG, matrix or schedule, calls create standalone runs.
   Calling a function with `mount` there raises `SourceError` with no `run_uuid`: the upload can't reach it.
 

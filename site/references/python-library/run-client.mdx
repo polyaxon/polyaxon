@@ -989,7 +989,7 @@ Invalidates the current run.
 
 
 ```python
-restart(self, content=None, copy=False, recompile=False, copy_dirs=None, copy_files=None, name=None, description=None, tags=None)
+restart(self, content=None, copy=False, recompile=False, copy_dirs=None, copy_files=None, name=None, description=None, tags=None, from_op=None)
 ```
 
 
@@ -1007,6 +1007,7 @@ Restarts the current run
   - __name__: str, optional, default: None, name to use for the restarted run.
   - __description__: str, optional, default: None, description to use for the restarted run.
   - __tags__: list[str], optional, default: None, tags to use for the restarted run.
+  - __from_op__: str, optional, default: None, name of the DAG operation to restart from.
 
 - __Returns__:
   V1Run instance.

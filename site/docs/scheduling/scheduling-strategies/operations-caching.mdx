@@ -49,6 +49,9 @@ run the two failed trials again.
 Use `--cache=no` to disable inherited caching. When you also pass `-f`, the flag
 replaces the cache switch in the override and keeps settings such as `ttl`.
 
+To keep earlier results and force a specific operation and its downstream
+operations to run, use [`--from-op`](/docs/scheduling/scheduling-strategies/resume-restart/#restarting-a-dag-from-an-operation).
+
 ## How to leverage the cache layer
 
 Let's take an example where two users are collaborating on the same project, and running several hyperparameter tuning jobs.

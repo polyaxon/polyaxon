@@ -5,11 +5,11 @@ description: "A feature to resume, restart, and copy previous operation runs in 
 
 ## Overview
 
-Polyaxon allows to resume, restart, and restart with copy mode previous operation runs with or without modification of the original manifest.
+Resume continues work in the existing run and its artifact directory. Restart creates a new run. Use `restart --copy` to copy artifacts into the new run.
 
 ## Overrides and full replacements
 
-Pass `-f` to change the run you resume, restart, or copy. Each file is an override applied to the stored run's Polyaxonfile: it can change params, native `run` fields, [shortcuts](/docs/references/polyaxonfile/specification/shortcuts/) such as `resources` (Polyaxon 2.18.0 and later), and `runPatch`. Files merge in order, each with its own `patchStrategy` (`post_merge` by default), and Polyaxon compiles the run again. Fields the files do not set keep their stored values.
+Pass `-f` to change an individual operation when resuming it, or to change a run when restarting or copying it. Each file overrides the stored Polyaxonfile. It can change params, native `run` fields, [shortcuts](/docs/references/polyaxonfile/specification/shortcuts/) such as `resources` (Polyaxon 2.18.0 and later), and `runPatch`. Files merge in order, each with its own `patchStrategy` (`post_merge` by default). Fields the files do not set keep their stored values.
 
 ```yaml
 # override.yaml
@@ -42,6 +42,35 @@ polyaxon ops resume -f polyaxonfile.yaml --recompile
 
 > If you use an operation for training a machine learning or deep learning model, your code must have the logic to handle check-pointing and resuming the training.
 
+## Resuming DAGs and sweeps
+
+Starting in 2.23.1, `polyaxon ops resume` retries the failed and stopped operations
+of a DAG, or the trials of a grid, random, or mapping sweep. Everything that depends
+on them is checked again, and other operations keep their results. Each retry uses
+the same run ID and artifact directory, so a training job can load its checkpoint
+and a random sweep keeps its sampled values.
+
+For example, if `prep` succeeded and `train` failed, resuming `prep → train → deploy`
+retries `train` and starts `deploy` when its trigger matches. An `all_done`
+report that already ran after the failure runs again. An [allowed failure](/docs/references/polyaxonfile/orchestration/dag/dependencies/#allowfailure)
+stays failed when another operation succeeded. Operations with caching enabled
+can reuse a matching result.
+
+To give `train` more memory, resume that operation with an override. Once it
+finishes, resume the DAG to update the operations that read its previous results.
+
+```bash
+polyaxon ops resume --uid TRAIN_UUID -f more-memory.yaml
+polyaxon ops resume --uid DAG_UUID
+```
+
+The override applies to that attempt. A later resume uses the stored file.
+Use `restart -f` to change a DAG or sweep as a whole. Also use `restart` when a
+nested DAG or sweep already ran with the previous results of an operation you
+retried, or when a successful pipeline has nothing left to resume.
+
+Resuming can overwrite previous outputs and artifacts.
+
 ## Restarting operations
 
 Sometimes resuming is not an option, or you may want to preserve the original operation's run record in an immutable fashion. 
@@ -57,6 +86,28 @@ To restart with updated parameters or environment, pass an override, or a full r
 polyaxon ops restart -f override.yaml
 polyaxon ops restart -f polyaxonfile.yaml --recompile
 ```
+
+## Restarting a DAG from an operation
+
+For `prep → train → deploy`, restarting from `train` creates a new DAG that
+keeps a successful `prep` and reruns `train` and `deploy`.
+
+```bash
+polyaxon ops restart --uid DAG_UUID --from-op train
+```
+
+In the UI, open the operation and choose **Restart from here**. In Python,
+call `restart(from_op="train")` on the DAG's run client.
+
+The new DAG also runs unfinished operations, anything [resume](#resuming-dags-and-sweeps)
+would retry, and their downstream operations. These runs bypass the cache.
+Kept operations retain their status and results without repeating approvals or hooks.
+
+Use the top-level operation name from the file. A nested DAG or sweep runs as
+a whole. Changes from `-f` apply only to operations that run. You cannot combine
+`--from-op` with copy mode.
+
+If a kept result is archived, restore the original run and resume the new DAG.
 
 ## Resuming and restarting schedules
 

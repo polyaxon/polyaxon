@@ -301,6 +301,8 @@ Usage: polyaxon ops restart [OPTIONS]
 
   $ polyaxon ops restart --cache=yes
 
+  $ polyaxon ops restart --from-op train
+
 Options:
   -p, --project TEXT             The project name, e.g. 'mnist' or
                                  'acme/mnist'.
@@ -329,6 +331,8 @@ Options:
   --cache BOOLEAN                Enable or disable caching for pipeline runs.
                                  Explicit settings on individual operations
                                  take precedence.
+  --from-op TEXT                 Restart a DAG from this operation, keeping
+                                 finished results where possible.
   --help                         Show this message and exit.
 ```
 
