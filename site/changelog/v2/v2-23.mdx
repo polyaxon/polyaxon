@@ -21,6 +21,7 @@ author: Polyaxon
  * **Fix**: Delayed worker messages no longer create duplicate scheduled runs. Schedules with `dependsOnPast: false` continue after a cache hit or compilation failure.
  * **New**: [Resuming or retrying a function pipeline](/docs/functions/orchestration/#stop-and-retry) keeps the calls that succeeded and resumes the ones that failed or stopped. Before, every call ran again. The functions' image needs Polyaxon 2.23.1.
  * **Fix**: The concurrency limit of a function pipeline can be removed from the UI.
+ * **Fix**: [Project runtime settings](/docs/administration/projects/general/#project-features) now apply to the workload inside a schedule or matrix. Projects with Job disabled can no longer submit scheduled jobs or job sweeps. Selecting DAG, Matrix, or Schedule in the UI now selects Job automatically.
 
 > **Before upgrading** — Interval and cron schedules that still show `running` but stopped creating runs may catch up on missed runs after the upgrade. This applies when `dependsOnPast` is false or omitted. To skip the backlog, stop affected schedules before upgrading and resume them afterward.
 
