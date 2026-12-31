@@ -8,22 +8,20 @@ author: Polyaxon
 
 ### Core
 
- * **Breaking**: [Resuming a DAG or sweep](/docs/scheduling/scheduling-strategies/resume-restart/#resuming-dags-and-sweeps) retries failed and stopped runs and the operations after them in place. Other operations keep their results and trials keep their sampled values. Use `restart` to repeat a successful pipeline or `restart -f` to change its specification. You can still resume an individual operation with `-f`.
+ * **New**: [Resuming a DAG or sweep](/docs/scheduling/scheduling-strategies/resume-restart/#resuming-dags-and-sweeps) retries failed and stopped runs and the operations after them in place.
  * **New**: [`polyaxon ops restart --from-op train`](/docs/scheduling/scheduling-strategies/resume-restart/#restarting-a-dag-from-an-operation) starts a new DAG from a chosen operation and keeps earlier results. Also available in the Python client and as **Restart from here** in the UI.
  * **New**: [`polyaxon ops restart --cache=yes`](/docs/scheduling/scheduling-strategies/operations-caching/#restarting-a-pipeline) enables reuse when restarting a pipeline. DAGs now check each operation separately, including in nested DAGs.
+ * **New**: [`allowFailure`](/docs/references/polyaxonfile/orchestration/dag/dependencies/#allowfailure) lets a DAG or sweep succeed when an optional operation fails and another operation succeeds. Both success and failure branches can run.
+ * **New**: [Resuming or retrying a function pipeline](/docs/functions/orchestration/#stop-and-retry) keeps the calls that succeeded and resumes the ones that failed or stopped. Before, every call ran again.
+ * **Enhancement**: The Python client and the CLI retry requests that the API throttles, and reads that hit a temporary server error, 3 times by default (`POLYAXON_RETRIES`). Waiting for a run raises the error once they run out.
  * **Fix**: Enabling caching or changing the TTL no longer changes the cache key. Changes to a container image, `env` or `envFrom` now invalidate cached results, including through `runPatch`. Affected operations may run once more after upgrading.
  * **Fix**: Jobs with direct uploads or local mounts now skip the cache because files can change at the same path. Function calls that share an inherited upload can still reuse results.
  * **Fix**: An operation that reads a cached result now fails with a clear error when the original run was archived or deleted. Before, it could start with an artifacts path of `None`.
- * **New**: [`allowFailure`](/docs/references/polyaxonfile/orchestration/dag/dependencies/#allowfailure) lets a DAG or sweep succeed when an optional operation fails and another operation succeeds. Both success and failure branches can run.
- * **Enhancement**: The Python client and the CLI retry requests that the API throttles, and reads that hit a temporary server error, 3 times by default (`POLYAXON_RETRIES`). Waiting for a run raises the error once they run out.
  * **Fix**: DAG operations with `one_failed` or `one_succeeded` now start when any upstream matches, even if the first one to finish didn't match.
  * **Fix**: Datetime schedules run once. Resumed schedules skip times missed while stopped. Waiting runs cancelled by stopping the schedule no longer count toward `maxRuns`. Archived runs now count toward `maxRuns`. Restarting an interval or cron schedule skips past occurrences, including with `--copy`.
  * **Fix**: Delayed worker messages no longer create duplicate scheduled runs. Schedules with `dependsOnPast: false` continue after a cache hit or compilation failure.
- * **New**: [Resuming or retrying a function pipeline](/docs/functions/orchestration/#stop-and-retry) keeps the calls that succeeded and resumes the ones that failed or stopped. Before, every call ran again. The functions' image needs Polyaxon 2.23.1.
  * **Fix**: The concurrency limit of a function pipeline can be removed from the UI.
  * **Fix**: [Project runtime settings](/docs/administration/projects/general/#project-features) now apply to the workload inside a schedule or matrix. Projects with Job disabled can no longer submit scheduled jobs or job sweeps. Selecting DAG, Matrix, or Schedule in the UI now selects Job automatically.
-
-> **Before upgrading** — Interval and cron schedules that still show `running` but stopped creating runs may catch up on missed runs after the upgrade. This applies when `dependsOnPast` is false or omitted. To skip the backlog, stop affected schedules before upgrading and resume them afterward.
 
 ## V2.23.0
 
