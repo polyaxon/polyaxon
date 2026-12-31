@@ -11,6 +11,10 @@ Open **Account > Profile** to manage your profile settings, tokens, and bookmark
 
 You can update your user profile settings as well as your dashboard theme preference.
 
+Set **Timezone** to display timestamps and logs in your preferred time zone. The dashboard date picker and presets include the offset in filters. Dates entered directly in PQL without an offset and daily analytics groups still use the platform time zone.
+
+The CLI saves your timezone on login and uses it for logs. After changing it, log in again or run `polyaxon whoami` to update the CLI. `POLYAXON_TIME_ZONE` takes precedence over your profile setting. If neither is set, the CLI uses your system time zone.
+
 ![light-theme](/images/dashboard/users/light-theme.webp)
 
 Polyaxon UI comes in two themes:
