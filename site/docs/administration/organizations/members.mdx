@@ -122,6 +122,7 @@ Unrestricted access to the organization, its data, and settings.
 
 ### Member
 
+ * Can create projects in the organization and in teams they belong to when a Manager or Owner enables **Allow members to create projects** under **Settings → General**. This option is off by default.
  * Can view project, models, components.
  * Can view experiments, jobs, builds, services, dashboards, pipelines.
  * Can act on experiments, jobs, builds, services, dashboards, pipelines.
@@ -161,7 +162,7 @@ Please check [teams section](/docs/administration/organizations/teams/) for more
 
 Organization owners and managers can create space/group and delegate management to users following their team's roles instead of their organization roles.
 
-When promoting a viewer or a member to the admin role on a specific team, the user cannot create projects/models/components and still requires an organization's level admin to perform those operations.
+Promoting a Viewer or Member to team Admin lets them create projects in that team even when **Allow members to create projects** is off. The promotion does not change their organization-level permissions to create projects, models, or components.
 
 A team space (or a group) provides a view of the organization where users can act based on their roles in a specific team,
 which should allow the users in that team to be fully autonomous within that specific space and can act following the role they have on that team.
